@@ -1,0 +1,16 @@
+# Passwords and keys never go into Git
+/secrets/
+.env
+.env.*
+*.pem
+*.key
+
+# Personal notes, including details about the server
+/docs/
+
+# The X archive also contains private messages
+twitter-*/
+twitter-*.zip
+
+.DS_Store
+.idea/

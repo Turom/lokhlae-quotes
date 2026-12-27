@@ -1,0 +1,136 @@
+# Guide for AI agents
+
+Lokhlae quotes: a public site that shows random quotes, with a protected back office to manage them.
+
+## Rules
+
+- **Never commit or push, and never create a repository or pull request.** Turom reviews everything and does all Git operations. Leave changes in the working tree and suggest how to split them into commits.
+- **For any work in `frontend/`, load the `angular-developer` skill first**: writing, editing, testing or reviewing. See [Angular skill](#angular-skill).
+- **Before you write, change or review a JPA entity or repository, load the `kotlin-backend-jpa-entity-mapping` skill.** See [JPA skill](#jpa-skill).
+- Work in small steps that each make sense as one commit.
+- Never write a secret in a file that Git tracks, in a log or in a reply. Never print the content of `secrets/`.
+
+## Architecture
+
+```
+browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──► PostgreSQL
+```
+
+| Path | Content |
+| --- | --- |
+| `backend/` | Kotlin 2.4, Spring Boot 4.2, Java 25, Gradle. Package `io.github.turom.quotes` |
+| `backend/src/main/resources/db/migration/` | Flyway migrations |
+| `frontend/` | Angular 22, Angular Material, SCSS, Vitest |
+| `frontend/src/locale/` | Translations |
+| `.claude/skills/angular-developer/` | The Angular team's official skill. Do not edit it |
+| `.claude/skills/kotlin-backend-jpa-entity-mapping/` | The Kotlin team's official skill. Do not edit it |
+| `docker/postgres/init/` | Creates the database roles. Runs once, on an empty volume |
+| `compose.yaml` | Local PostgreSQL. Profile `app` adds the backend and frontend |
+| `secrets/` | Local passwords, ignored by Git |
+| `docs/` | Explanations of Docker, security and the VPS. Local only, ignored by Git |
+
+Everything is served from one origin. Do not add CORS.
+
+## Commands
+
+From the root:
+
+| Goal | Command |
+| --- | --- |
+| Create local secrets (once) | `./scripts/generate-secrets.sh` |
+| Start PostgreSQL | `docker compose up -d` |
+| Start the full stack on port 8081 | `docker compose --profile app up -d --build --wait` |
+
+From `backend/`:
+
+| Goal | Command |
+| --- | --- |
+| Run on port 8080 | `./gradlew bootRun` |
+| Compile and test (needs Docker running) | `./gradlew build` |
+| One test class | `./gradlew test --tests '*SecurityTests'` |
+
+From `frontend/` (Node.js 26, see `.nvmrc`):
+
+| Goal | Command |
+| --- | --- |
+| Install | `npm ci` |
+| Run in French on port 4200 | `npm start` |
+| Run in English | `npm run start:en` |
+| Test once | `npm test -- --no-watch` |
+| Lint | `npm run lint` |
+| Format | `npm run format` |
+| Production build, both languages | `npm run build` |
+| Update `messages.json` from the code | `npm run i18n:extract` |
+
+Before you say a change is done: `./gradlew build` for the backend; lint, `format:check`, test and build for the frontend.
+
+## Before version 1.0
+
+Version 1.0 is the first one deployed to production. Until then nothing needs to stay compatible, so keep it simple:
+
+- One schema file, `V1__create_schema.sql`. Edit it directly and never add a `V2`.
+- After editing it, erase the local database, which Flyway would otherwise refuse, then import the quotes again: `docker compose --profile app down -v`, then `docker compose up -d`.
+- No version numbers to raise, no changelog, no tags or releases, no code to support an older API or schema.
+
+From 1.0 on, a schema change is always a new Flyway file, and a file that ran in production is never edited.
+
+## Backend conventions
+
+- One package per feature (`quote`, `auth`), not per technical layer. `config` holds what is shared.
+- REST paths start with `/api`. nginx forwards nothing else to the backend.
+- Controllers receive and return DTOs, never JPA entities.
+- Errors use the standard problem format (RFC 9457), already enabled in Spring.
+- Every endpoint is private by default. To open one, add a rule in `SecurityConfig` and a test for both the allowed and the refused case.
+- The schema lives in Flyway files. Hibernate only validates. Before 1.0 there is a single file, see [Before version 1.0](#before-version-10).
+- The application's database role can read and write rows but not change tables. Tables created by Flyway get these rights automatically.
+- Constructor injection, immutable `val`, no `!!`.
+- Tests use a real PostgreSQL through Testcontainers, never H2.
+
+## JPA skill
+
+`kotlin-backend-jpa-entity-mapping` is written by JetBrains and comes from [Kotlin/kotlin-agent-skills](https://github.com/Kotlin/kotlin-agent-skills). It covers entities, identity and equality, relationships, unique constraints and fetching. It does not cover the rest of the backend: for that, follow the conventions above and the current Spring documentation.
+
+1. Load the skill before you work on an entity or a repository. If your tool does not support skills, read `.claude/skills/kotlin-backend-jpa-entity-mapping/SKILL.md`.
+2. Declare every constraint and index in a Flyway migration. The skill shows them as annotations, but Hibernate does not create the schema here.
+3. Finish with `./gradlew build`.
+
+If the skill and this file disagree, this file wins. Do not edit the skill's files. Update only when Turom asks, with `npx skills update kotlin-backend-jpa-entity-mapping --project`, then review the diff.
+
+## Angular skill
+
+`angular-developer` is written by the Angular team and comes from [angular/skills](https://github.com/angular/skills).
+
+1. Load the skill before you open or change anything in `frontend/`. If your tool does not support skills, read `.claude/skills/angular-developer/SKILL.md`.
+2. Read the reference files it lists for the task, such as `references/signal-forms.md` for a form. Do not rely on memory for Angular APIs.
+3. Finish with the frontend checks listed under [Commands](#commands), which include the build the skill asks for.
+
+If the skill and this file disagree, this file wins, because it describes this project. For example, the skill also covers Tailwind CSS and reactive forms, which this project does not use.
+
+Do not edit the skill's files, because an update overwrites them. `skills-lock.json` records the installed version. Update only when Turom asks, with `npx skills update angular-developer --project`, then review the diff like any other code.
+
+## Frontend conventions
+
+- Standalone components, `inject()`, signals, and `input()` / `output()`. The app has no zone.js, so state shown in a template must be a signal.
+- Forms use Signal Forms (`@angular/forms/signals`), not reactive or template-driven forms.
+- Route parameters arrive as component inputs.
+- Pages are lazy loaded.
+- Mobile first. Check every page at 375 px wide, in light and dark.
+- Colours come from Material's `--mat-sys-*` variables. No fixed colours, which break one of the themes.
+- No external scripts, styles, fonts or images: the Content-Security-Policy in `nginx.conf` blocks them.
+
+### Languages
+
+- French is the source language: write French text directly in the code.
+- Mark every visible text with an explicit ID: `i18n="@@home.title"`, or `` $localize`:@@home.title:…` `` in TypeScript.
+- After adding a text, run `npm run i18n:extract` and add the English version to `messages.en.json`.
+- Each language is a separate build: French at `/`, English at `/en/`.
+- Quotes are content, not interface text. They are not translated.
+
+## Limits of the server
+
+1 core, 2 GB of memory, 20 GB of disk. Images are not built there. PostgreSQL must never publish a port there, because Docker bypasses the firewall.
+
+## Not decided yet
+
+- The back office is planned as pages of this app. A native app is still possible.
+- Login is planned with a session cookie.

@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "angular-developer": {
+      "commit": "d7fa647197e2f4dc35cb66db4d1b0c2d86be13a5",
+      "computedHash": "9b35012ac0bdd4c4c311016b29fecb6cb88a86c344dad3372993dbcaf96b9640",
+      "installMode": "copy",
+      "skillPath": "angular-developer/SKILL.md",
+      "source": "angular/skills",
+      "sourceType": "github"
+    },
+    "kotlin-backend-jpa-entity-mapping": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "2e4d466161290e85e00266eb67830f11bc0519a64d5a0459893a59319c97b5d6",
+      "installMode": "copy",
+      "skillPath": "skills/kotlin-backend-jpa-entity-mapping/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

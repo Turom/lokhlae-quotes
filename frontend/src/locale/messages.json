@@ -1,0 +1,9 @@
+{
+  "locale": "fr",
+  "translations": {
+    "app.name": "Lokhlae",
+    "home.pageTitle": "Lokhlae, citations sans contexte",
+    "home.title": "Citations sans contexte",
+    "home.comingSoon": "Les citations arrivent bientôt."
+  }
+}

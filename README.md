@@ -1,0 +1,70 @@
+# Lokhlae quotes
+
+A web application that shows random quotes, without context.
+
+- `backend/`: REST API in Kotlin with Spring Boot
+- `frontend/`: Angular application, in French (default) and English
+- `compose.yaml`: PostgreSQL and the full stack in Docker
+
+## Two ways to run it
+
+| | Address | What you start | Use it to |
+| --- | --- | --- | --- |
+| **Everything in Docker** | http://localhost:8081 | One command | See the app as in production, in both languages |
+| **Development servers** | http://localhost:4200 | Three terminals | Write code: the page reloads when you save |
+
+Each address only answers while its own servers are running. Starting Docker does not start port 4200.
+
+## First start
+
+You need Docker Desktop. Create the local passwords, once:
+
+```bash
+./scripts/generate-secrets.sh
+```
+
+## Everything in Docker
+
+```bash
+docker compose --profile app up -d --build
+```
+
+Open http://localhost:8081 (French) or http://localhost:8081/en/ (English). To stop it and keep the data:
+
+```bash
+docker compose --profile app down
+```
+
+## Development servers
+
+You also need any JDK from 17 up to start Gradle, which downloads the JDK 25 that compiles the project if you don't have it, and Node.js 26. Angular 22 refuses older versions such as 22.15. Install it once:
+
+```bash
+nvm install 26
+```
+
+Then open three terminals, each at the root of the project, and leave the last two running.
+
+1. The database:
+
+   ```bash
+   docker compose up -d
+   ```
+
+2. The backend, on port 8080:
+
+   ```bash
+   cd backend && ./gradlew bootRun
+   ```
+
+3. The frontend, on port 4200:
+
+   ```bash
+   cd frontend && nvm use && npm ci && npm start
+   ```
+
+Open http://localhost:4200 when the third terminal shows that address. `npm run start:en` serves the English version instead: in development, Angular serves one language at a time.
+
+## Read more
+
+- [Guide for AI agents](AGENTS.md), also a good summary of the architecture and conventions
