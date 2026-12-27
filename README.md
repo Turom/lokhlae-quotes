@@ -35,6 +35,10 @@ Open http://localhost:8081 (French) or http://localhost:8081/en/ (English). To s
 docker compose --profile app down
 ```
 
+## Open the project in VS Code
+
+Open `lokhlae-quotes.code-workspace` (**File > Open Workspace from File**), not the folder. It lists `backend/` separately, because the Kotlin extension only looks for a Gradle project at the root of a listed folder. Without it, Kotlin files have colours but no types or navigation.
+
 ## Development servers
 
 You also need any JDK from 17 up to start Gradle, which downloads the JDK 25 that compiles the project if you don't have it, and Node.js 26. Angular 22 refuses older versions such as 22.15. Install it once:
