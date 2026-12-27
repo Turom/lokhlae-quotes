@@ -1,0 +1,20 @@
+info:
+  name: Unknown ID
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/quotes/999999"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+    - expression: res.body.code
+      operator: eq
+      value: QUOTE_NOT_FOUND
+
+docs: |-
+  No quote has this ID.

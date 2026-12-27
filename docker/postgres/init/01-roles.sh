@@ -1,6 +1,6 @@
 #!/bin/sh
 # PostgreSQL runs this once, when its data volume is empty.
-# It creates the two roles the backend uses.
+# It creates the two roles the backend uses, and installs the extension for the search.
 set -eu
 
 # psql reads the passwords from the secret files itself, so they never appear in a command line.
@@ -15,6 +15,9 @@ CREATE ROLE quotes_app LOGIN PASSWORD :'app_password';
 
 REVOKE ALL ON DATABASE quotes FROM PUBLIC;
 GRANT CONNECT ON DATABASE quotes TO quotes_owner, quotes_app;
+
+-- Used by the search to ignore accents. Installed here because it needs the administrator.
+CREATE EXTENSION unaccent;
 
 ALTER SCHEMA public OWNER TO quotes_owner;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;

@@ -1,0 +1,170 @@
+package io.github.turom.quotes.quote
+
+import io.github.turom.quotes.TestcontainersConfiguration
+import org.hamcrest.Matchers.contains
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.ResultActionsDsl
+import org.springframework.test.web.servlet.delete
+import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
+import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.module.kotlin.readValue
+import java.time.Instant
+import kotlin.test.assertEquals
+
+/** `@Transactional` undoes the changes after each test, so every test starts without quotes. */
+@Import(TestcontainersConfiguration::class)
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class QuoteApiTests(
+    @Autowired private val mvc: MockMvc,
+    @Autowired private val quotes: QuoteRepository,
+    @Autowired private val json: JsonMapper,
+) {
+
+    @Test
+    fun `a quote is found by its ID`() {
+        val id = save("Bonjour", "2020-02-14T12:30:00Z")
+
+        mvc.get("/api/quotes/$id").andExpect {
+            status { isOk() }
+            content { json("""{"id": $id, "content": "Bonjour", "postedAt": "2020-02-14T12:30:00Z"}""") }
+        }
+    }
+
+    @Test
+    fun `the random quote is not the one to avoid`() {
+        val current = save("Déjà affichée")
+        val other = save("Autre")
+
+        repeat(20) {
+            random(except = current).andExpect { jsonPath("$.id") { value(other) } }
+        }
+    }
+
+    @Test
+    fun `the only quote is returned even when it is the one to avoid`() {
+        val only = save("Seule")
+
+        random(except = only).andExpect { jsonPath("$.id") { value(only) } }
+    }
+
+    @Test
+    fun `without a quote to avoid, every quote can come out`() {
+        val ids = setOf(save("un"), save("deux"))
+
+        val seen = List(50) {
+            json.readValue<QuoteResponse>(mvc.get("/api/quotes/random").andReturn().response.contentAsByteArray).id
+        }
+
+        assertEquals(ids, seen.toSet())
+    }
+
+    @Test
+    fun `a random quote answers 404 when there is none`() {
+        mvc.get("/api/quotes/random").andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `the list starts with the most recent date, not the last one added`() {
+        save("récente", "2025-01-01T00:00:00Z")
+        save("ancienne", "2019-01-01T00:00:00Z")
+
+        assertEquals(listOf("récente", "ancienne"), readAll(size = 10))
+    }
+
+    @Test
+    fun `following the list gives every quote once, even with equal dates`() {
+        val sameDate = "2024-01-01T00:00:00.123456Z"
+        listOf("a", "b", "c", "d", "e").forEach { save(it, sameDate) }
+
+        assertEquals(listOf("e", "d", "c", "b", "a"), readAll(size = 2))
+    }
+
+    @Test
+    fun `a quote added while scrolling does not repeat another one`() {
+        save("un", "2021-01-01T00:00:00Z")
+        save("deux", "2022-01-01T00:00:00Z")
+        save("trois", "2023-01-01T00:00:00Z")
+        val next = list("size=2").next
+
+        save("quatre", "2024-01-01T00:00:00Z")
+
+        assertEquals(listOf("un"), list("size=2&after=$next").quotes.map { it.content })
+    }
+
+    @Test
+    fun `the list ends when the quote to continue after does not exist`() {
+        save("un")
+
+        assertEquals(QuoteList(emptyList(), next = null), list("after=999999"))
+    }
+
+    @Test
+    fun `the search ignores case and accents`() {
+        save("Être à l'heure")
+        save("Autre chose")
+
+        search("ETRE A").andExpect { jsonPath("$.quotes[*].content") { value(contains("Être à l'heure")) } }
+    }
+
+    @Test
+    fun `the search accepts what a French keyboard writes differently`() {
+        save("Mon cœur, c’est l’heure…")
+
+        listOf("coeur", "cœur", "c'est l'heure", "heure...").forEach {
+            search(it).andExpect { jsonPath("$.quotes.length()") { value(1) } }
+        }
+    }
+
+    @Test
+    fun `the search takes special characters literally`() {
+        save("""100% d'accord""")
+        save("""100 fois d'accord""")
+        save("""snake_case""")
+        save("""C:\temp""")
+
+        search("100%").andExpect { jsonPath("$.quotes[*].content") { value(contains("100% d'accord")) } }
+        search("_").andExpect { jsonPath("$.quotes[*].content") { value(contains("snake_case")) } }
+        search("""\t""").andExpect { jsonPath("$.quotes[*].content") { value(contains("""C:\temp""")) } }
+    }
+
+    @Test
+    fun `the database refuses a quote without any visible character`() {
+        assertThrows<DataIntegrityViolationException> { save(" \n\t ") }
+    }
+
+    @Test
+    fun `a visitor cannot change the quotes`() {
+        val id = save("Intouchable")
+
+        mvc.post("/api/quotes") { with(csrf()) }.andExpect { status { isUnauthorized() } }
+        mvc.delete("/api/quotes/$id") { with(csrf()) }.andExpect { status { isUnauthorized() } }
+    }
+
+    private fun save(content: String, postedAt: String = "2020-01-01T00:00:00Z"): Long =
+        requireNotNull(quotes.save(Quote(content, Instant.parse(postedAt))).id)
+
+    private fun random(except: Long): ResultActionsDsl = mvc.get("/api/quotes/random?except=$except")
+
+    private fun search(text: String): ResultActionsDsl = mvc.get("/api/quotes") { param("search", text) }
+
+    private fun list(parameters: String): QuoteList =
+        json.readValue(mvc.get("/api/quotes?$parameters").andReturn().response.contentAsByteArray)
+
+    /** Scrolls to the end, like the page will do. */
+    private fun readAll(size: Int): List<String> {
+        val parts = generateSequence(list("size=$size")) { part -> part.next?.let { list("size=$size&after=$it") } }
+        return parts.flatMap { it.quotes }.map { it.content }.toList()
+    }
+}

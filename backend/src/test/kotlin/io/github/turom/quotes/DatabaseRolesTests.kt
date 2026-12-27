@@ -25,4 +25,9 @@ class DatabaseRolesTests(@Autowired private val jdbc: JdbcTemplate) {
 
         assertContains(error.message.orEmpty() + error.cause?.message, "permission denied")
     }
+
+    @Test
+    fun `a query of the application is limited to 5 seconds`() {
+        assertEquals("5s", jdbc.queryForObject("show statement_timeout", String::class.java))
+    }
 }

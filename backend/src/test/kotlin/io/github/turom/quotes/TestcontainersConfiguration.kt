@@ -26,7 +26,7 @@ class TestcontainersConfiguration {
             )
 
     @Bean
-    fun databaseProperties(postgres: PostgreSQLContainer) = DynamicPropertyRegistrar { registry ->
+    fun databaseProperties(postgres: PostgreSQLContainer): DynamicPropertyRegistrar = DynamicPropertyRegistrar { registry ->
         registry.add("spring.datasource.url", postgres::getJdbcUrl)
         registry.add("db_owner_password") { OWNER_PASSWORD }
         registry.add("db_app_password") { APP_PASSWORD }

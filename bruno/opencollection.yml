@@ -1,0 +1,8 @@
+opencollection: 1.0.0
+info:
+  name: Lokhlae quotes
+docs: |-
+  Choose an environment at the top right first:
+
+  - **Development**: the backend started with `./gradlew bootRun`, on port 8080
+  - **Docker**: the full stack, through nginx, on port 8081

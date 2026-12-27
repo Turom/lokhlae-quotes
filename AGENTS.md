@@ -8,6 +8,7 @@ Lokhlae quotes: a public site that shows random quotes, with a protected back of
 - **For any work in `frontend/`, load the `angular-developer` skill first**: writing, editing, testing or reviewing. See [Angular skill](#angular-skill).
 - **Before you write, change or review a JPA entity or repository, load the `kotlin-backend-jpa-entity-mapping` skill.** See [JPA skill](#jpa-skill).
 - Work in small steps that each make sense as one commit.
+- Prefer a standard, maintained feature of the framework, the database or a known library over custom code.
 - Never write a secret in a file that Git tracks, in a log or in a reply. Never print the content of `secrets/`.
 
 ## Architecture
@@ -20,11 +21,13 @@ browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──
 | --- | --- |
 | `backend/` | Kotlin 2.4, Spring Boot 4.2, Java 25, Gradle. Package `io.github.turom.quotes` |
 | `backend/src/main/resources/db/migration/` | Flyway migrations |
+| `backend/src/main/resources/db/sample/` | Made-up quotes, loaded by the `local` profile only |
 | `frontend/` | Angular 22, Angular Material, SCSS, Vitest |
 | `frontend/src/locale/` | Translations |
 | `.claude/skills/angular-developer/` | The Angular team's official skill. Do not edit it |
 | `.claude/skills/kotlin-backend-jpa-entity-mapping/` | The Kotlin team's official skill. Do not edit it |
-| `docker/postgres/init/` | Creates the database roles. Runs once, on an empty volume |
+| `bruno/` | Bruno collection to call the API by hand. Update it with every endpoint |
+| `docker/postgres/init/` | Creates the database roles and installs `unaccent`. Runs once, on an empty volume |
 | `compose.yaml` | Local PostgreSQL. Profile `app` adds the backend and frontend |
 | `secrets/` | Local passwords, ignored by Git |
 | `docs/` | Explanations of Docker, security and the VPS. Local only, ignored by Git |
@@ -69,21 +72,30 @@ Before you say a change is done: `./gradlew build` for the backend; lint, `forma
 Version 1.0 is the first one deployed to production. Until then nothing needs to stay compatible, so keep it simple:
 
 - One schema file, `V1__create_schema.sql`. Edit it directly and never add a `V2`.
-- After editing it, erase the local database, which Flyway would otherwise refuse, then import the quotes again: `docker compose --profile app down -v`, then `docker compose up -d`.
+- After editing it, or the scripts in `docker/postgres/init/`, erase the local database, which Flyway would otherwise refuse, then import the quotes again (the made-up ones come back by themselves): `docker compose --profile app down -v`, then `docker compose up -d`.
 - No version numbers to raise, no changelog, no tags or releases, no code to support an older API or schema.
 
-From 1.0 on, a schema change is always a new Flyway file, and a file that ran in production is never edited.
+From 1.0 on:
+
+- A schema change is always a new Flyway file, and a file that ran in production is never edited.
+- The production database is never erased or imported again. A quote keeps its ID forever, because people share `/quotes/<id>` links. A migration never changes an ID, and the ID of a deleted quote is not used again.
+- To move or restore the database, use a PostgreSQL backup, which keeps the IDs. Do not run the import again.
 
 ## Backend conventions
 
-- One package per feature (`quote`, `auth`), not per technical layer. `config` holds what is shared.
+- One package per feature (`quote`, `auth`), not per technical layer. `config` and `error` hold what is shared.
 - REST paths start with `/api`. nginx forwards nothing else to the backend.
 - Controllers receive and return DTOs, never JPA entities.
-- Errors use the standard problem format (RFC 9457), already enabled in Spring.
+- Errors use the standard problem format (RFC 9457) plus a `code` from `ErrorCode`. Throw `ApiException`. The frontend translates the code and never shows `title` or `detail`.
 - Every endpoint is private by default. To open one, add a rule in `SecurityConfig` and a test for both the allowed and the refused case.
 - The schema lives in Flyway files. Hibernate only validates. Before 1.0 there is a single file, see [Before version 1.0](#before-version-10).
 - The application's database role can read and write rows but not change tables. Tables created by Flyway get these rights automatically.
 - Constructor injection, immutable `val`, no `!!`.
+- Data classes and entities have one property per line, with a trailing comma.
+- A function that returns something declares its type: `fun notFound(): ApiException = …`. A local `val` does not need one when the line makes it clear.
+- Name the arguments when you copy values into a DTO: `content = this.content`.
+- Search with the `searchable()` SQL function and the `search_text` column, which ignore case and accents (`unaccent` extension).
+- Lists continue after the last ID received (`after`), never with page numbers or SQL `offset`.
 - Tests use a real PostgreSQL through Testcontainers, never H2.
 
 ## JPA skill

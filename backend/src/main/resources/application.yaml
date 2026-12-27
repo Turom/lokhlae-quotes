@@ -15,6 +15,9 @@ spring:
     password: "${db_app_password}"
     hikari:
       maximum-pool-size: 5
+      # PostgreSQL stops a query after 5 seconds, so that a slow one cannot keep a connection.
+      # Flyway has its own connection: migrations are not limited.
+      connection-init-sql: "set statement_timeout = '5s'"
   flyway:
     # This role owns the tables. It is only used to run the migrations at startup.
     user: quotes_owner
@@ -24,9 +27,6 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-  mvc:
-    problemdetails:
-      enabled: true
 
 server:
   port: 8080

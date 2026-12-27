@@ -1,3 +1,8 @@
+spring:
+  flyway:
+    # Adds made-up quotes to an empty database.
+    locations: "classpath:db/migration,classpath:db/sample"
+
 # Local development over plain http://localhost.
 server:
   servlet:
