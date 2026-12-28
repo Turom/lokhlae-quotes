@@ -27,6 +27,7 @@
     "error.forbidden": "You think you're at Grandma's? No entry.",
     "error.notFound": "That doesn't exist!",
     "error.internal": "Yeah, well, that went wrong..",
-    "error.serverUnreachable": "Could not reach the server. Maybe the Internet is dead."
+    "error.serverUnreachable": "Could not reach the server. Maybe the Internet is dead.",
+    "error.tooManyRequests": "Slow down! Wait a few seconds."
   }
 }

@@ -14,6 +14,10 @@ export function toErrorCode(error: unknown): AppErrorCode | undefined {
     if (error.status === 0) {
       return 'SERVER_UNREACHABLE';
     }
+    // From the limit in nginx.conf, which does not send a code.
+    if (error.status === 429) {
+      return 'TOO_MANY_REQUESTS';
+    }
     const code: unknown = error.error?.code;
     if (isApiCode(code)) {
       return code;

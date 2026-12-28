@@ -16,6 +16,12 @@ describe('toErrorCode', () => {
     expect(toErrorCode(new HttpErrorResponse({ status: 0 }))).toBe('SERVER_UNREACHABLE');
   });
 
+  it('says when nginx refused because of too many requests', () => {
+    const error = new HttpErrorResponse({ status: 429, error: '<html></html>' });
+
+    expect(toErrorCode(error)).toBe('TOO_MANY_REQUESTS');
+  });
+
   it.each([
     ['a code it does not know', new HttpErrorResponse({ status: 418, error: { code: 'NEW' } })],
     ['an answer without a code', new HttpErrorResponse({ status: 502, error: '<html></html>' })],

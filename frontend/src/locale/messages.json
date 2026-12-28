@@ -21,6 +21,7 @@
     "error.notFound": "Ça existe pas !",
     "error.internal": "Ouais bah ça a foiré..",
     "error.serverUnreachable": "Impossible de joindre le serveur. Ptet qu'Internet est mort.",
+    "error.tooManyRequests": "On se calme ! Attends quelques secondes.",
     "footer.navigation": "Liens du site",
     "footer.websiteLabel": "lokhlae.me (nouvel onglet)",
     "footer.website": " lokhlae.me ",

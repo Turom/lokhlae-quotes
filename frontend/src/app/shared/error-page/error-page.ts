@@ -12,10 +12,15 @@ const MESSAGES: Record<AppErrorCode, string> = {
   NOT_FOUND: $localize`:@@error.notFound:Ça existe pas !`,
   INTERNAL_ERROR: $localize`:@@error.internal:Ouais bah ça a foiré..`,
   SERVER_UNREACHABLE: $localize`:@@error.serverUnreachable:Impossible de joindre le serveur. Ptet qu'Internet est mort.`,
+  TOO_MANY_REQUESTS: $localize`:@@error.tooManyRequests:On se calme ! Attends quelques secondes.`,
 };
 
 /** The errors that can go away by themselves. */
-const TEMPORARY: readonly AppErrorCode[] = ['INTERNAL_ERROR', 'SERVER_UNREACHABLE'];
+const TEMPORARY: readonly AppErrorCode[] = [
+  'INTERNAL_ERROR',
+  'SERVER_UNREACHABLE',
+  'TOO_MANY_REQUESTS',
+];
 
 /** Replaces the content of a page that cannot be shown. */
 @Component({
