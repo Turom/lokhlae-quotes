@@ -6,6 +6,14 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <!-- For the previews of links, in Discord for example. On the page of a quote, nginx replaces the title with the tags of
+    the quote, which come from the backend. If the backend cannot answer, the title stays. See nginx.conf. -->
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <!--# block name="site" -->
+    <meta property="og:title" content="Loky No Context" />
+    <!--# endblock -->
+    <!--# include virtual="/preview/$quote_id" stub="site" -->
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
   </head>
   <body>

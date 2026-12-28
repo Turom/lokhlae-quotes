@@ -40,6 +40,8 @@ browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──
 
 Everything is served from one origin. Do not add CORS.
 
+Discord and others don't run JavaScript to preview a link. On `/quotes/<id>`, nginx therefore inserts the tags from `QuotePreviewController` in `index.html` (SSI, see `nginx.conf`). When the path of this page changes, change `nginx.conf` too. `ng serve` does not insert them: test with the full stack.
+
 ## Commands
 
 From the root:

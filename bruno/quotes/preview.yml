@@ -1,0 +1,24 @@
+info:
+  name: Preview tags of a quote
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/quotes/:id/preview"
+  params:
+    - name: id
+      value: "3"
+      type: path
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: contains
+      value: "og:description"
+
+docs: |-
+  The HTML tags that Discord and others read to show a link. nginx inserts them in the page of the quote.
