@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/quotes?search=etre"
+  url: "{{baseUrl}}/api/v1/quotes?search=etre"
   params:
     - name: search
       value: "etre"

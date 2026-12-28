@@ -1,11 +1,13 @@
 package io.github.turom.quotes.error
 
+import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ProblemDetail
 import org.springframework.web.ErrorResponseException
 
 /** What the frontend reads to choose its translated message. Renaming a code breaks that message. */
+@Schema(enumAsRef = true)
 enum class ErrorCode {
     QUOTE_NOT_FOUND,
 

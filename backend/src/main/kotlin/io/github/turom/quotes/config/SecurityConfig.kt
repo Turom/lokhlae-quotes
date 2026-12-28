@@ -30,7 +30,7 @@ class SecurityConfig {
                 authorize(DispatcherTypeRequestMatcher(DispatcherType.ERROR), permitAll)
                 authorize(HttpMethod.GET, "/actuator/health/**", permitAll)
                 // Everyone can read the quotes. Changing them is not open, because only GET is listed.
-                authorize(HttpMethod.GET, "/api/quotes/**", permitAll)
+                authorize(HttpMethod.GET, "/api/v1/quotes/**", permitAll)
                 // Deny by default: a new endpoint stays private until a rule opens it.
                 authorize(anyRequest, authenticated)
             }

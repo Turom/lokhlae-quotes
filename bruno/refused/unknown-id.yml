@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/quotes/999999"
+  url: "{{baseUrl}}/api/v1/quotes/999999"
 
 runtime:
   assertions:

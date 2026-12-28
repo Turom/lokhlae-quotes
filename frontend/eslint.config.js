@@ -4,6 +4,8 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 module.exports = tseslint.config(
+  // Generated from the API contract.
+  { ignores: ['src/app/api/'] },
   {
     files: ['**/*.ts'],
     extends: [

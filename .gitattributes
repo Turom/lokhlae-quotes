@@ -1,0 +1,2 @@
+# GitHub folds these files in a diff. Review api/openapi.json instead.
+/frontend/src/app/api/** linguist-generated=true

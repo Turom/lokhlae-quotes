@@ -4,6 +4,7 @@ A web application that shows random quotes, without context.
 
 - `backend/`: REST API in Kotlin with Spring Boot
 - `frontend/`: Angular application, in French (default) and English
+- `api/openapi.json`: the contract between the two, generated from the Kotlin code
 - `compose.yaml`: PostgreSQL and the full stack in Docker
 
 ## Two ways to run it
@@ -68,6 +69,16 @@ Then open three terminals, each at the root of the project, and leave the last t
    ```
 
 Open http://localhost:4200 when the third terminal shows that address. `npm run start:en` serves the English version instead: in development, Angular serves one language at a time.
+
+## Change the API
+
+The Angular services and models in `frontend/src/app/api/` are generated from the Kotlin controllers. After a change to the API, with Docker running:
+
+```bash
+cd backend && ./gradlew generateApi
+```
+
+Commit the generated files with the Kotlin change.
 
 ## Read more
 

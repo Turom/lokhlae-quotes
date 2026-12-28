@@ -36,7 +36,7 @@ class QuoteApiTests(
     fun `a quote is found by its ID`() {
         val id = save("Bonjour", "2020-02-14T12:30:00Z")
 
-        mvc.get("/api/quotes/$id").andExpect {
+        mvc.get("/api/v1/quotes/$id").andExpect {
             status { isOk() }
             content { json("""{"id": $id, "content": "Bonjour", "postedAt": "2020-02-14T12:30:00Z"}""") }
         }
@@ -64,7 +64,7 @@ class QuoteApiTests(
         val ids = setOf(save("un"), save("deux"))
 
         val seen = List(50) {
-            json.readValue<QuoteResponse>(mvc.get("/api/quotes/random").andReturn().response.contentAsByteArray).id
+            json.readValue<QuoteResponse>(mvc.get("/api/v1/quotes/random").andReturn().response.contentAsByteArray).id
         }
 
         assertEquals(ids, seen.toSet())
@@ -72,7 +72,7 @@ class QuoteApiTests(
 
     @Test
     fun `a random quote answers 404 when there is none`() {
-        mvc.get("/api/quotes/random").andExpect { status { isNotFound() } }
+        mvc.get("/api/v1/quotes/random").andExpect { status { isNotFound() } }
     }
 
     @Test
@@ -148,19 +148,19 @@ class QuoteApiTests(
     fun `a visitor cannot change the quotes`() {
         val id = save("Intouchable")
 
-        mvc.post("/api/quotes") { with(csrf()) }.andExpect { status { isUnauthorized() } }
-        mvc.delete("/api/quotes/$id") { with(csrf()) }.andExpect { status { isUnauthorized() } }
+        mvc.post("/api/v1/quotes") { with(csrf()) }.andExpect { status { isUnauthorized() } }
+        mvc.delete("/api/v1/quotes/$id") { with(csrf()) }.andExpect { status { isUnauthorized() } }
     }
 
     private fun save(content: String, postedAt: String = "2020-01-01T00:00:00Z"): Long =
         requireNotNull(quotes.save(Quote(content, Instant.parse(postedAt))).id)
 
-    private fun random(except: Long): ResultActionsDsl = mvc.get("/api/quotes/random?except=$except")
+    private fun random(except: Long): ResultActionsDsl = mvc.get("/api/v1/quotes/random?except=$except")
 
-    private fun search(text: String): ResultActionsDsl = mvc.get("/api/quotes") { param("search", text) }
+    private fun search(text: String): ResultActionsDsl = mvc.get("/api/v1/quotes") { param("search", text) }
 
     private fun list(parameters: String): QuoteList =
-        json.readValue(mvc.get("/api/quotes?$parameters").andReturn().response.contentAsByteArray)
+        json.readValue(mvc.get("/api/v1/quotes?$parameters").andReturn().response.contentAsByteArray)
 
     /** Scrolls to the end, like the page will do. */
     private fun readAll(size: Int): List<String> {

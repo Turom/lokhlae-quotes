@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/quotes?size=5&after={{after}}"
+  url: "{{baseUrl}}/api/v1/quotes?size=5&after={{after}}"
   params:
     - name: size
       value: "5"

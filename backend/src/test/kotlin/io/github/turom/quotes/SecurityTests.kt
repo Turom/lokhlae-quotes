@@ -28,25 +28,25 @@ class SecurityTests(@LocalServerPort private val port: Int) {
 
     @Test
     fun `an endpoint without a rule is private`() {
-        assertEquals(401, send("/api/anything").statusCode())
+        assertEquals(401, send("/api/v1/anything").statusCode())
     }
 
     @Test
     fun `an anonymous visitor does not open a session`() {
-        val cookies = send("/api/anything").headers().allValues("Set-Cookie")
+        val cookies = send("/api/v1/anything").headers().allValues("Set-Cookie")
 
         assertTrue(cookies.none { it.startsWith("JSESSIONID") }, "Unexpected session in $cookies")
     }
 
     @Test
     fun `a write without a CSRF token is refused`() {
-        assertEquals(403, send("/api/anything") { POST(noBody()) }.statusCode())
+        assertEquals(403, send("/api/v1/anything") { POST(noBody()) }.statusCode())
     }
 
     @Test
     fun `a CSRF token does not replace a login`() {
         // What Angular does: it copies the cookie into a header.
-        val response = send("/api/anything") {
+        val response = send("/api/v1/anything") {
             POST(noBody()).header("Cookie", "XSRF-TOKEN=test").header("X-XSRF-TOKEN", "test")
         }
 

@@ -19,15 +19,18 @@ browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──
 
 | Path | Content |
 | --- | --- |
+| `api/openapi.json` | The contract between the backend and the frontend. Generated, never edited by hand. See [API contract](#api-contract) |
 | `backend/` | Kotlin 2.4, Spring Boot 4.2, Java 25, Gradle. Package `io.github.turom.quotes` |
 | `backend/src/main/resources/db/migration/` | Flyway migrations |
 | `backend/src/main/resources/db/sample/` | Made-up quotes, loaded by the `local` profile only |
 | `frontend/` | Angular 22, Angular Material, SCSS, Vitest |
+| `frontend/src/app/api/` | Angular services and models generated from the contract. Never edited by hand |
 | `frontend/src/locale/` | Translations |
 | `.claude/skills/angular-developer/` | The Angular team's official skill. Do not edit it |
 | `.claude/skills/kotlin-backend-jpa-entity-mapping/` | The Kotlin team's official skill. Do not edit it |
 | `bruno/` | Bruno collection to call the API by hand. Update it with every endpoint |
 | `docker/postgres/init/` | Creates the database roles and installs `unaccent`. Runs once, on an empty volume |
+| `.github/workflows/checks.yml` | Checks that GitHub runs on every pull request and every push to `main` |
 | `compose.yaml` | Local PostgreSQL. Profile `app` adds the backend and frontend |
 | `secrets/` | Local passwords, ignored by Git |
 | `docs/` | Explanations of Docker, security and the VPS. Local only, ignored by Git |
@@ -50,6 +53,7 @@ From `backend/`:
 | --- | --- |
 | Run on port 8080 | `./gradlew bootRun` |
 | Compile and test (needs Docker running) | `./gradlew build` |
+| Update the contract and the Angular services (needs Docker running) | `./gradlew generateApi` |
 | One test class | `./gradlew test --tests '*SecurityTests'` |
 
 From `frontend/` (Node.js 26, see `.nvmrc`):
@@ -66,6 +70,21 @@ From `frontend/` (Node.js 26, see `.nvmrc`):
 | Update `messages.json` from the code | `npm run i18n:extract` |
 
 Before you say a change is done: `./gradlew build` for the backend; lint, `format:check`, test and build for the frontend.
+
+## API contract
+
+```
+Kotlin controllers and DTOs ──► api/openapi.json ──► frontend/src/app/api/
+                     springdoc              OpenAPI Generator
+```
+
+After every change to an endpoint, a DTO or `ErrorCode`, run `./gradlew generateApi`. All the generated files go in the same commit as the Kotlin change.
+
+- `ContractTests` fails when `api/openapi.json` does not match the Kotlin code. GitHub also fails when the Angular services do not match `api/openapi.json`.
+- `@Tag` names the generated service and `operationId` names its method: `Quotes` and `getRandomQuote` give `QuotesService.getRandomQuote()`. Always write both.
+- A property that is always sent but can be null needs `@get:Schema(requiredMode = RequiredMode.REQUIRED)`.
+- springdoc is a test dependency. The application itself must not serve its documentation.
+- The version is in the path: `/api/v1`. oasdiff reports breaking changes on GitHub. Before 1.0 they are allowed. From 1.0 on they need a `/api/v2` beside the v1, and `fail-on: ERR` in `checks.yml` refuses them.
 
 ## Before version 1.0
 
@@ -84,7 +103,7 @@ From 1.0 on:
 ## Backend conventions
 
 - One package per feature (`quote`, `auth`), not per technical layer. `config` and `error` hold what is shared.
-- REST paths start with `/api`. nginx forwards nothing else to the backend.
+- REST paths start with `/api/v1`. nginx forwards only `/api` to the backend.
 - Controllers receive and return DTOs, never JPA entities.
 - Errors use the standard problem format (RFC 9457) plus a `code` from `ErrorCode`. Throw `ApiException`. The frontend translates the code and never shows `title` or `detail`.
 - Every endpoint is private by default. To open one, add a rule in `SecurityConfig` and a test for both the allowed and the refused case.
@@ -125,6 +144,7 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 - Standalone components, `inject()`, signals, and `input()` / `output()`. The app has no zone.js, so state shown in a template must be a signal.
 - Forms use Signal Forms (`@angular/forms/signals`), not reactive or template-driven forms.
 - Route parameters arrive as component inputs.
+- Call the API through the generated services, with `rxResource` to read data: `stream: () => this.quotesService.getQuote({ id })`. No API path in a component.
 - Pages are lazy loaded.
 - Mobile first. Check every page at 375 px wide, in light and dark.
 - Colours come from Material's `--mat-sys-*` variables. No fixed colours, which break one of the themes.

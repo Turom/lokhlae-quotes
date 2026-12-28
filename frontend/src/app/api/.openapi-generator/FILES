@@ -1,0 +1,16 @@
+api.base.service.ts
+api.module.ts
+api/api.ts
+api/quotes.service.ts
+configuration.ts
+encoder.ts
+index.ts
+model/api-problem.ts
+model/error-code.ts
+model/models.ts
+model/quote-list.ts
+model/quote-response.ts
+param.ts
+provide-api.ts
+query.params.ts
+variables.ts

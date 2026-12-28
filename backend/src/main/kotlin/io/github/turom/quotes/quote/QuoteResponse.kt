@@ -1,5 +1,7 @@
 package io.github.turom.quotes.quote
 
+import io.swagger.v3.oas.annotations.media.Schema
+import io.swagger.v3.oas.annotations.media.Schema.RequiredMode
 import java.time.Instant
 
 /** What the API sends. Separate from [Quote], so a new column is never published by accident. */
@@ -12,6 +14,8 @@ data class QuoteResponse(
 /** One part of the list. [next] is the ID to send back as `after` to get the following part. It is null at the end. */
 data class QuoteList(
     val quotes: List<QuoteResponse>,
+    // Always sent, even when it is null. Otherwise the contract says that it can be missing.
+    @get:Schema(requiredMode = RequiredMode.REQUIRED)
     val next: Long?,
 )
 
