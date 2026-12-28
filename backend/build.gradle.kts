@@ -10,6 +10,8 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     // Writes the Angular services and models from the API contract.
     id("org.openapi.generator") version "7.28.0"
+    // Formats the Kotlin files, like Prettier does for the frontend.
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "io.github.turom"
@@ -60,6 +62,17 @@ kotlin {
     }
 }
 
+// `spotlessApply` fixes the format. `spotlessCheck` only checks it, and `build` runs it too.
+// The rules are the default ones of ktlint: the Kotlin conventions, with one parameter per line.
+spotless {
+    kotlin {
+        ktlint("1.8.0")
+    }
+    kotlinGradle {
+        ktlint("1.8.0")
+    }
+}
+
 tasks.withType<Test> {
     useJUnitPlatform()
     // The tests start PostgreSQL with the same role script as Docker Compose.
@@ -80,35 +93,41 @@ tasks.test {
     inputs.files(contractFile)
 }
 
-val updateContract = tasks.register<Test>("updateContract") {
-    group = "api"
-    description = "Writes api/openapi.json from the controllers."
-    testClassesDirs = sourceSets.test.get().output.classesDirs
-    classpath = sourceSets.test.get().runtimeClasspath
-    filter { includeTestsMatching("*ContractTests") }
-    systemProperty("contract.update", "true")
-    // The file is written by the test, so Gradle cannot know whether it is up to date.
-    outputs.upToDateWhen { false }
-}
+val updateContract =
+    tasks.register<Test>("updateContract") {
+        group = "api"
+        description = "Writes api/openapi.json from the controllers."
+        testClassesDirs =
+            sourceSets.test
+                .get()
+                .output.classesDirs
+        classpath = sourceSets.test.get().runtimeClasspath
+        filter { includeTestsMatching("*ContractTests") }
+        systemProperty("contract.update", "true")
+        // The file is written by the test, so Gradle cannot know whether it is up to date.
+        outputs.upToDateWhen { false }
+    }
 
-val generateAngularClient = tasks.register<GenerateTask>("generateAngularClient") {
-    group = "api"
-    description = "Writes the Angular services and models from api/openapi.json."
-    mustRunAfter(updateContract)
-    generatorName = "typescript-angular"
-    inputSpec = contractFile
-    outputDir = file("../frontend/src/app/api")
-    // Files for a client published as its own npm package.
-    openapiGeneratorIgnoreList = listOf(".gitignore", "README.md", "git_push.sh")
-    // Removes the file of a model that no longer exists.
-    cleanupOutput = true
-    configOptions = mapOf(
-        "ngVersion" to "22.0.0",
-        "fileNaming" to "kebab-case",
-        // getRandomQuote({ except: 6 }) and not getRandomQuote(6).
-        "useSingleRequestParameter" to "true",
-    )
-}
+val generateAngularClient =
+    tasks.register<GenerateTask>("generateAngularClient") {
+        group = "api"
+        description = "Writes the Angular services and models from api/openapi.json."
+        mustRunAfter(updateContract)
+        generatorName = "typescript-angular"
+        inputSpec = contractFile
+        outputDir = file("../frontend/src/app/api")
+        // Files for a client published as its own npm package.
+        openapiGeneratorIgnoreList = listOf(".gitignore", "README.md", "git_push.sh")
+        // Removes the file of a model that no longer exists.
+        cleanupOutput = true
+        configOptions =
+            mapOf(
+                "ngVersion" to "22.0.0",
+                "fileNaming" to "kebab-case",
+                // getRandomQuote({ except: 6 }) and not getRandomQuote(6).
+                "useSingleRequestParameter" to "true",
+            )
+    }
 
 tasks.register("generateApi") {
     group = "api"

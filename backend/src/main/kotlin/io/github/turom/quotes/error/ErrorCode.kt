@@ -16,23 +16,30 @@ enum class ErrorCode {
     UNAUTHENTICATED,
     FORBIDDEN,
     NOT_FOUND,
-    INTERNAL_ERROR;
+    INTERNAL_ERROR,
+    ;
 
     companion object {
-        fun of(status: HttpStatusCode): ErrorCode = when {
-            status.value() == 401 -> UNAUTHENTICATED
-            status.value() == 403 -> FORBIDDEN
-            status.value() == 404 -> NOT_FOUND
-            status.is4xxClientError -> INVALID_REQUEST
-            else -> INTERNAL_ERROR
-        }
+        fun of(status: HttpStatusCode): ErrorCode =
+            when {
+                status.value() == 401 -> UNAUTHENTICATED
+                status.value() == 403 -> FORBIDDEN
+                status.value() == 404 -> NOT_FOUND
+                status.is4xxClientError -> INVALID_REQUEST
+                else -> INTERNAL_ERROR
+            }
     }
 }
 
 /** Throw it anywhere to answer with this status and code. */
-class ApiException(status: HttpStatus, code: ErrorCode) : ErrorResponseException(status, problem(status, code), null)
+class ApiException(
+    status: HttpStatus,
+    code: ErrorCode,
+) : ErrorResponseException(status, problem(status, code), null)
 
-fun problem(status: HttpStatusCode, code: ErrorCode = ErrorCode.of(status)): ProblemDetail =
-    ProblemDetail.forStatus(status).withCode(code)
+fun problem(
+    status: HttpStatusCode,
+    code: ErrorCode = ErrorCode.of(status),
+): ProblemDetail = ProblemDetail.forStatus(status).withCode(code)
 
 fun ProblemDetail.withCode(code: ErrorCode): ProblemDetail = apply { setProperty("code", code) }

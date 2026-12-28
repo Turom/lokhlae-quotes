@@ -13,7 +13,6 @@ import org.testcontainers.utility.MountableFile
  */
 @TestConfiguration(proxyBeanMethods = false)
 class TestcontainersConfiguration {
-
     @Bean
     fun postgresContainer(): PostgreSQLContainer =
         PostgreSQLContainer("postgres:18.7-alpine")
@@ -26,11 +25,12 @@ class TestcontainersConfiguration {
             )
 
     @Bean
-    fun databaseProperties(postgres: PostgreSQLContainer): DynamicPropertyRegistrar = DynamicPropertyRegistrar { registry ->
-        registry.add("spring.datasource.url", postgres::getJdbcUrl)
-        registry.add("db_owner_password") { OWNER_PASSWORD }
-        registry.add("db_app_password") { APP_PASSWORD }
-    }
+    fun databaseProperties(postgres: PostgreSQLContainer): DynamicPropertyRegistrar =
+        DynamicPropertyRegistrar { registry ->
+            registry.add("spring.datasource.url", postgres::getJdbcUrl)
+            registry.add("db_owner_password") { OWNER_PASSWORD }
+            registry.add("db_app_password") { APP_PASSWORD }
+        }
 
     private companion object {
         const val OWNER_PASSWORD = "owner-test-only"

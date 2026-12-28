@@ -58,6 +58,7 @@ From `backend/`:
 | Run on port 8080 | `./gradlew bootRun` |
 | Compile and test (needs Docker running) | `./gradlew build` |
 | Update the contract and the Angular services (needs Docker running) | `./gradlew generateApi` |
+| Format the Kotlin files (`build` checks them) | `./gradlew spotlessApply` |
 | One test class | `./gradlew test --tests '*SecurityTests'` |
 
 From `frontend/` (Node.js 26, see `.nvmrc`):
@@ -114,6 +115,7 @@ From 1.0 on:
 - The schema lives in Flyway files. Hibernate only validates. Before 1.0 there is a single file, see [Before version 1.0](#before-version-10).
 - The application's database role can read and write rows but not change tables. Tables created by Flyway get these rights automatically.
 - Constructor injection, immutable `val`, no `!!`.
+- ktlint formats the Kotlin files, with its default rules. Run `./gradlew spotlessApply` and do not disable a rule to keep another layout.
 - Data classes and entities have one property per line, with a trailing comma.
 - A function that returns something declares its type: `fun notFound(): ApiException = …`. A local `val` does not need one when the line makes it clear.
 - Name the arguments when you copy values into a DTO: `content = this.content`.

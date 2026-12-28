@@ -31,7 +31,6 @@ class QuoteApiTests(
     @Autowired private val quotes: QuoteRepository,
     @Autowired private val json: JsonMapper,
 ) {
-
     @Test
     fun `a quote is found by its ID`() {
         val id = save("Bonjour", "2020-02-14T12:30:00Z")
@@ -63,9 +62,16 @@ class QuoteApiTests(
     fun `without a quote to avoid, every quote can come out`() {
         val ids = setOf(save("un"), save("deux"))
 
-        val seen = List(50) {
-            json.readValue<QuoteResponse>(mvc.get("/api/v1/quotes/random").andReturn().response.contentAsByteArray).id
-        }
+        val seen =
+            List(50) {
+                json
+                    .readValue<QuoteResponse>(
+                        mvc
+                            .get("/api/v1/quotes/random")
+                            .andReturn()
+                            .response.contentAsByteArray,
+                    ).id
+            }
 
         assertEquals(ids, seen.toSet())
     }
@@ -152,15 +158,22 @@ class QuoteApiTests(
         mvc.delete("/api/v1/quotes/$id") { with(csrf()) }.andExpect { status { isUnauthorized() } }
     }
 
-    private fun save(content: String, postedAt: String = "2020-01-01T00:00:00Z"): Long =
-        requireNotNull(quotes.save(Quote(content, Instant.parse(postedAt))).id)
+    private fun save(
+        content: String,
+        postedAt: String = "2020-01-01T00:00:00Z",
+    ): Long = requireNotNull(quotes.save(Quote(content, Instant.parse(postedAt))).id)
 
     private fun random(except: Long): ResultActionsDsl = mvc.get("/api/v1/quotes/random?except=$except")
 
     private fun search(text: String): ResultActionsDsl = mvc.get("/api/v1/quotes") { param("search", text) }
 
     private fun list(parameters: String): QuoteList =
-        json.readValue(mvc.get("/api/v1/quotes?$parameters").andReturn().response.contentAsByteArray)
+        json.readValue(
+            mvc
+                .get("/api/v1/quotes?$parameters")
+                .andReturn()
+                .response.contentAsByteArray,
+        )
 
     /** Scrolls to the end, like the page will do. */
     private fun readAll(size: Int): List<String> {

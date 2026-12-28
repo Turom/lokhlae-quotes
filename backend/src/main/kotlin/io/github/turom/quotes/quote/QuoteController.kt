@@ -40,8 +40,9 @@ import org.springframework.web.bind.annotation.RestController
         ),
     ],
 )
-class QuoteController(private val quotes: QuoteRepository) {
-
+class QuoteController(
+    private val quotes: QuoteRepository,
+) {
     /** Newest first, in parts, for the infinite scroll. */
     @Operation(operationId = "listQuotes")
     @GetMapping
@@ -62,13 +63,15 @@ class QuoteController(private val quotes: QuoteRepository) {
     /** `except` is the quote on screen, so that the button never shows the same one twice in a row. */
     @Operation(operationId = "getRandomQuote")
     @GetMapping("/random")
-    fun random(@RequestParam except: Long?): QuoteResponse =
-        quotes.findRandom(except)?.toResponse() ?: throw notFound()
+    fun random(
+        @RequestParam except: Long?,
+    ): QuoteResponse = quotes.findRandom(except)?.toResponse() ?: throw notFound()
 
     @Operation(operationId = "getQuote")
     @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): QuoteResponse =
-        quotes.findByIdOrNull(id)?.toResponse() ?: throw notFound()
+    fun get(
+        @PathVariable id: Long,
+    ): QuoteResponse = quotes.findByIdOrNull(id)?.toResponse() ?: throw notFound()
 
     private fun notFound(): ApiException = ApiException(HttpStatus.NOT_FOUND, ErrorCode.QUOTE_NOT_FOUND)
 }

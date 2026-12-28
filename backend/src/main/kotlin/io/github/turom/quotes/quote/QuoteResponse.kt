@@ -19,8 +19,9 @@ data class QuoteList(
     val next: Long?,
 )
 
-fun Quote.toResponse(): QuoteResponse = QuoteResponse(
-    id = requireNotNull(this.id) { "The quote is not saved yet" },
-    content = this.content,
-    postedAt = this.postedAt,
-)
+fun Quote.toResponse(): QuoteResponse =
+    QuoteResponse(
+        id = requireNotNull(this.id) { "The quote is not saved yet" },
+        content = this.content,
+        postedAt = this.postedAt,
+    )

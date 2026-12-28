@@ -17,8 +17,9 @@ import kotlin.test.assertTrue
 /** Uses real HTTP, because the error handling of the real server is part of what is tested. */
 @Import(TestcontainersConfiguration::class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
-class SecurityTests(@LocalServerPort private val port: Int) {
-
+class SecurityTests(
+    @LocalServerPort private val port: Int,
+) {
     private val client = HttpClient.newHttpClient()
 
     @Test
@@ -46,14 +47,18 @@ class SecurityTests(@LocalServerPort private val port: Int) {
     @Test
     fun `a CSRF token does not replace a login`() {
         // What Angular does: it copies the cookie into a header.
-        val response = send("/api/v1/anything") {
-            POST(noBody()).header("Cookie", "XSRF-TOKEN=test").header("X-XSRF-TOKEN", "test")
-        }
+        val response =
+            send("/api/v1/anything") {
+                POST(noBody()).header("Cookie", "XSRF-TOKEN=test").header("X-XSRF-TOKEN", "test")
+            }
 
         assertEquals(401, response.statusCode())
     }
 
-    private fun send(path: String, customize: HttpRequest.Builder.() -> Unit = {}): HttpResponse<String> {
+    private fun send(
+        path: String,
+        customize: HttpRequest.Builder.() -> Unit = {},
+    ): HttpResponse<String> {
         val request = HttpRequest.newBuilder(URI("http://localhost:$port$path")).apply(customize).build()
         return client.send(request, BodyHandlers.ofString())
     }

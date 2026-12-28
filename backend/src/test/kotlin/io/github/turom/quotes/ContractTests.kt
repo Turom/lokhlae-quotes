@@ -30,8 +30,9 @@ import kotlin.test.assertEquals
     ],
 )
 @AutoConfigureMockMvc
-class ContractTests(@Autowired private val mvc: MockMvc) {
-
+class ContractTests(
+    @Autowired private val mvc: MockMvc,
+) {
     @Test
     fun `the contract is up to date`() {
         val actual = readContractFromCode()
@@ -44,9 +45,12 @@ class ContractTests(@Autowired private val mvc: MockMvc) {
 
     private fun readContractFromCode(): String {
         // Like every endpoint without a rule, this one needs a login.
-        val response = mvc.get("/v3/api-docs") { with(user("test")) }
-            .andExpect { status { isOk() } }
-            .andReturn().response
+        val response =
+            mvc
+                .get("/v3/api-docs") { with(user("test")) }
+                .andExpect { status { isOk() } }
+                .andReturn()
+                .response
         return response.contentAsByteArray.decodeToString().trimEnd() + "\n"
     }
 

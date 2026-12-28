@@ -12,8 +12,9 @@ import kotlin.test.assertEquals
 
 @Import(TestcontainersConfiguration::class)
 @SpringBootTest
-class DatabaseRolesTests(@Autowired private val jdbc: JdbcTemplate) {
-
+class DatabaseRolesTests(
+    @Autowired private val jdbc: JdbcTemplate,
+) {
     @Test
     fun `the application connects with the restricted role`() {
         assertEquals("quotes_app", jdbc.queryForObject("select current_user", String::class.java))

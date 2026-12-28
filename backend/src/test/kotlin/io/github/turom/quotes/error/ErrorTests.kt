@@ -28,7 +28,6 @@ class ErrorTests(
     @LocalServerPort private val port: Int,
     @Autowired json: JsonMapper,
 ) {
-
     private val strictJson: JsonMapper = json.rebuild().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build()
 
     @TestComponent
@@ -75,7 +74,12 @@ class ErrorTests(
         assertFalse("secret detail" in body)
     }
 
-    private fun assertError(status: Int, code: String, method: String, path: String): String {
+    private fun assertError(
+        status: Int,
+        code: String,
+        method: String,
+        path: String,
+    ): String {
         val request = HttpRequest.newBuilder(URI("http://localhost:$port$path")).method(method, noBody()).build()
         val response = HttpClient.newHttpClient().send(request, BodyHandlers.ofString())
 

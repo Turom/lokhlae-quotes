@@ -15,7 +15,6 @@ class Quote(
     /** A moment in UTC. The browser shows it in the visitor's time zone. */
     var postedAt: Instant = Instant.now(),
 ) {
-
     /** Chosen by PostgreSQL, so it is null until the quote is saved. */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

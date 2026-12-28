@@ -2,7 +2,7 @@
 # Runs on this computer what GitHub runs in .github/workflows/checks.yml.
 #
 #   ./scripts/check.sh           everything (needs Docker running)
-#   ./scripts/check.sh --quick   only the format and lint of the frontend
+#   ./scripts/check.sh --quick   only the format of both sides and the lint of the frontend
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,12 +23,13 @@ if [ "$(node --version 2>/dev/null | sed 's/^v//; s/\..*//')" != "$wanted_node" 
     set -eu
 fi
 
-quick_checks() {
+frontend_quick_checks() {
     (cd frontend && npm run --silent format:check && npm run --silent lint)
 }
 
 if [ "${1:-}" = "--quick" ]; then
-    quick_checks || fail "Frontend format or lint. To fix the format: cd frontend && npm run format"
+    frontend_quick_checks || fail "Frontend format or lint. To fix the format: cd frontend && npm run format"
+    (cd backend && ./gradlew --quiet --console=plain spotlessCheck) || fail "Kotlin format. To fix it: cd backend && ./gradlew spotlessApply"
     echo "✓ Quick checks passed"
     exit 0
 fi
@@ -52,7 +53,7 @@ trap 'rm -f "$backend_log"' EXIT
 backend=$!
 
 frontend_result=0
-(quick_checks && cd frontend && npm test -- --no-watch && npm run build) || frontend_result=$?
+(frontend_quick_checks && cd frontend && npm test -- --no-watch && npm run build) || frontend_result=$?
 
 if ! wait "$backend"; then
     cat "$backend_log"

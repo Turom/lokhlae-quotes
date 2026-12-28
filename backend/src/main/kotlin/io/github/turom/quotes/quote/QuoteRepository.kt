@@ -4,9 +4,11 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 
 interface QuoteRepository : JpaRepository<Quote, Long> {
-
-    /** A random quote. The one with the ID [except] comes last, so it is only returned when it is alone. Null avoids none. */
-    // Reads the whole table. Fine for thousands of quotes (2 ms for 10,000), not for millions.
+    /**
+     * A random quote. The one with the ID [except] comes last, so it is only returned when it is alone. Null avoids none.
+     *
+     * Reads the whole table. Fine for thousands of quotes (2 ms for 10,000), not for millions.
+     */
     @Query("select * from quotes order by (id = cast(:except as bigint)), random() limit 1", nativeQuery = true)
     fun findRandom(except: Long?): Quote?
 
@@ -14,8 +16,9 @@ interface QuoteRepository : JpaRepository<Quote, Long> {
      * Up to [limit] quotes, newest first, starting after the quote with the ID [after], or from the newest if it is null.
      * The ID also separates quotes posted at the same moment.
      * Only those that contain [search], compared without case or accents. An empty text matches everything.
+     *
+     * The index on (posted_at, id) avoids a sort. The search has no index: a rare word reads every quote.
      */
-    // The index on (posted_at, id) avoids a sort. The search has no index: a rare word reads every quote.
     @Query(
         """
         select * from quotes
@@ -27,5 +30,9 @@ interface QuoteRepository : JpaRepository<Quote, Long> {
         """,
         nativeQuery = true,
     )
-    fun findAfter(after: Long?, search: String, limit: Int): List<Quote>
+    fun findAfter(
+        after: Long?,
+        search: String,
+        limit: Int,
+    ): List<Quote>
 }

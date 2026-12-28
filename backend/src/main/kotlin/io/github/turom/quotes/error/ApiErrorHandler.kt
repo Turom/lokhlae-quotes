@@ -16,7 +16,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 /** Errors found by Spring MVC, such as an invalid parameter. The parent class writes the answer, this one adds the code. */
 @RestControllerAdvice
 class ApiErrorHandler : ResponseEntityExceptionHandler() {
-
     override fun createResponseEntity(
         body: Any?,
         headers: HttpHeaders,
@@ -36,7 +35,6 @@ class ApiErrorHandler : ResponseEntityExceptionHandler() {
  */
 @RestController
 class ApiErrorController : ErrorController {
-
     @RequestMapping("/error")
     fun error(request: HttpServletRequest): ResponseEntity<ProblemDetail> {
         val status = HttpStatusCode.valueOf(request.getAttribute(ERROR_STATUS_CODE) as? Int ?: 404)

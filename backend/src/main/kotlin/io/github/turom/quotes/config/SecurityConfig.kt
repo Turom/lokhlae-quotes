@@ -20,7 +20,6 @@ import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatche
 @Configuration
 @EnableWebSecurity
 class SecurityConfig {
-
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
         http {
@@ -52,7 +51,8 @@ class SecurityConfig {
      * By default it accepts any parameter value. PostgreSQL fails on the null character, so refuse it here.
      */
     @Bean
-    fun httpFirewall(): StrictHttpFirewall = StrictHttpFirewall().apply {
-        setAllowedParameterValues { value -> '\u0000' !in value }
-    }
+    fun httpFirewall(): StrictHttpFirewall =
+        StrictHttpFirewall().apply {
+            setAllowedParameterValues { value -> '\u0000' !in value }
+        }
 }
