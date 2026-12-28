@@ -8,7 +8,7 @@ $text-speed: 350ms;
 // How much of the circle is its soft edge. 0% gives a sharp edge.
 $blur: 15%;
 
-// For an element around the big button. On hover, a purple circle grows from its middle.
+// For an element around the big button. On hover or touch, a purple circle grows from its middle.
 @mixin button-fill {
   display: grid;
   // A circle with a soft edge, like the one that changes the theme.
@@ -30,7 +30,10 @@ $blur: 15%;
     )
   );
 
-  &:has(:focus-visible) {
+  &:has(:focus-visible),
+  &:active,
+  // Set by the TapFill directive.
+  &.tapped {
     @include -filled;
   }
 

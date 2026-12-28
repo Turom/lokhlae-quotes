@@ -6,6 +6,7 @@ import { ScreenService } from '../../services/screen/screen';
 import { ErrorPage } from '../error-page/error-page';
 import { toErrorCode } from '../error-page/to-error-code';
 import { QuoteCard } from '../quote-card/quote-card';
+import { TapFill } from '../tap-fill/tap-fill';
 
 /**
  * The content of a page that shows one quote, with the big button of the page inside its tag.
@@ -13,7 +14,7 @@ import { QuoteCard } from '../quote-card/quote-card';
  */
 @Component({
   selector: 'app-quote-layout',
-  imports: [ErrorPage, MatProgressSpinner, QuoteCard],
+  imports: [ErrorPage, MatProgressSpinner, QuoteCard, TapFill],
   templateUrl: './quote-layout.html',
   styleUrl: './quote-layout.scss',
   host: { '[class.wide]': 'wide()' },
