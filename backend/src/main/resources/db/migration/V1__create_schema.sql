@@ -1,12 +1,13 @@
 -- The whole schema, in one file until version 1.0. See AGENTS.md before you edit it.
 
--- What the search compares: "Mon Cœur" becomes "mon coeur".
+-- What the search compares: only the letters and digits, without case or accents.
+-- "C’est où, Cœur ?" becomes "c est ou coeur". Anything else, such as punctuation, counts as one space.
 -- unaccent is an official PostgreSQL extension, installed by docker/postgres/init/01-roles.sh.
 -- PostgreSQL only accepts an `immutable` function in a generated column. unaccent is not marked so, because its
 -- rules can be edited. We never edit them.
 create function searchable(value text) returns text
     language sql immutable
-    return lower(unaccent('unaccent', value));
+    return trim(regexp_replace(lower(unaccent('unaccent', value)), '[^[:alnum:]]+', ' ', 'g'));
 
 create table quotes (
     id          bigint generated always as identity primary key,
@@ -18,8 +19,8 @@ create table quotes (
     posted_at   timestamptz not null,
     -- The text and the author, which the search reads. PostgreSQL keeps this copy up to date by itself.
     -- The line break between them stops a search from matching the end of one with the start of the other.
-    -- coalesce is needed because adding null to a text gives null.
-    search_text text not null generated always as (searchable(content || E'\n' || coalesce(author, ''))) stored
+    search_text text not null
+        generated always as (searchable(content) || E'\n' || searchable(coalesce(author, ''))) stored
 );
 
 -- The list is read in this order, starting from the end.

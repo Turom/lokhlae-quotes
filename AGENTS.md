@@ -121,7 +121,7 @@ From 1.0 on:
 - Data classes and entities have one property per line, with a trailing comma.
 - A function that returns something declares its type: `fun notFound(): ApiException = …`. A local `val` does not need one when the line makes it clear.
 - Name the arguments when you copy values into a DTO: `content = this.content`.
-- Search with the `searchable()` SQL function and the `search_text` column, which ignore case and accents (`unaccent` extension).
+- Search with the `searchable()` SQL function and the `search_text` column, which only compare letters and digits, without case or accents (`unaccent` extension).
 - Lists continue after the last ID received (`after`), never with page numbers or SQL `offset`.
 - Tests use a real PostgreSQL through Testcontainers, never H2.
 

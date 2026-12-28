@@ -20,6 +20,6 @@ runtime:
       operator: isArray
 
 docs: |-
-  Case and accents are ignored: `etre` finds "Être".
+  Case, accents and punctuation are ignored: `etre` finds "Être" and `mort?` finds "mort ?".
   It looks in the text of the quote and in its author: try `camille`.
   It accepts `size` and `after` too.

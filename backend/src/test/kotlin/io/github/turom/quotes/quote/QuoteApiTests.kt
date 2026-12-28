@@ -144,6 +144,28 @@ class QuoteApiTests(
     }
 
     @Test
+    fun `the search ignores punctuation and the spaces around it`() {
+        // French puts a non-breaking space before some signs: the usual one (00A0) or the narrow one (202F).
+        save("Il est mort\u00A0?")
+        save("Il est mort\u202F?")
+        save("Il est mort ?")
+        save("Il est mort?")
+
+        listOf("mort ?", "mort?", "mort\u00A0?", "«\u00A0Il est\u00A0» mort").forEach {
+            search(it).andExpect { jsonPath("$.quotes.length()") { value(4) } }
+        }
+    }
+
+    @Test
+    fun `a search without any letter or digit finds nothing`() {
+        save("Tout va bien\u00A0? 😂")
+
+        listOf("?", "%", "_", "😂").forEach {
+            search(it).andExpect { jsonPath("$.quotes.length()") { value(0) } }
+        }
+    }
+
+    @Test
     fun `the search finds a quote by its text or its author`() {
         save("Le fromage est dans le tiroir", author = "Zoé")
         save("Zoe a perdu le fromage")
@@ -152,18 +174,6 @@ class QuoteApiTests(
         search("fromage").andExpect { jsonPath("$.quotes.length()") { value(2) } }
         // The end of the text followed by the author is not a match.
         search("tiroir zoé").andExpect { jsonPath("$.quotes.length()") { value(0) } }
-    }
-
-    @Test
-    fun `the search takes special characters literally`() {
-        save("""100% d'accord""")
-        save("""100 fois d'accord""")
-        save("""snake_case""")
-        save("""C:\temp""")
-
-        search("100%").andExpect { jsonPath("$.quotes[*].content") { value(contains("100% d'accord")) } }
-        search("_").andExpect { jsonPath("$.quotes[*].content") { value(contains("snake_case")) } }
-        search("""\t""").andExpect { jsonPath("$.quotes[*].content") { value(contains("""C:\temp""")) } }
     }
 
     @Test

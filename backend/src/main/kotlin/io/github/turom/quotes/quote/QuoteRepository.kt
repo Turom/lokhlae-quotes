@@ -15,14 +15,15 @@ interface QuoteRepository : JpaRepository<Quote, Long> {
     /**
      * Up to [limit] quotes, newest first, starting after the quote with the ID [after], or from the newest if it is null.
      * The ID also separates quotes posted at the same moment.
-     * Only those whose text or author contains [search], compared without case or accents. An empty text matches everything.
+     * Only those whose text or author contains [search], compared without case, accents or punctuation.
+     * An empty text matches everything. A text without any letter or digit, such as "?", matches nothing.
      *
      * The index on (posted_at, id) avoids a sort. The search has no index: a rare word reads every quote.
      */
     @Query(
         """
         select * from quotes
-        where strpos(search_text, searchable(:search)) > 0
+        where (:search = '' or (searchable(:search) <> '' and strpos(search_text, searchable(:search)) > 0))
           and (cast(:after as bigint) is null
                or (posted_at, id) < (select posted_at, id from quotes where id = :after))
         order by posted_at desc, id desc
