@@ -8,13 +8,15 @@ import java.time.Instant
 data class QuoteResponse(
     val id: Long,
     val content: String,
+    // Always sent, even when it is null. Otherwise the contract says that it can be missing.
+    @get:Schema(requiredMode = RequiredMode.REQUIRED)
+    val author: String?,
     val postedAt: Instant,
 )
 
 /** One part of the list. [next] is the ID to send back as `after` to get the following part. It is null at the end. */
 data class QuoteList(
     val quotes: List<QuoteResponse>,
-    // Always sent, even when it is null. Otherwise the contract says that it can be missing.
     @get:Schema(requiredMode = RequiredMode.REQUIRED)
     val next: Long?,
 )
@@ -23,5 +25,6 @@ fun Quote.toResponse(): QuoteResponse =
     QuoteResponse(
         id = requireNotNull(this.id) { "The quote is not saved yet" },
         content = this.content,
+        author = this.author,
         postedAt = this.postedAt,
     )

@@ -10,6 +10,7 @@
 
 
 export interface QuoteResponse { 
+    author: string | null;
     content: string;
     id: number;
     postedAt: string;

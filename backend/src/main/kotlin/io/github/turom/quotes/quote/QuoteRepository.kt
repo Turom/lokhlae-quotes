@@ -15,7 +15,7 @@ interface QuoteRepository : JpaRepository<Quote, Long> {
     /**
      * Up to [limit] quotes, newest first, starting after the quote with the ID [after], or from the newest if it is null.
      * The ID also separates quotes posted at the same moment.
-     * Only those that contain [search], compared without case or accents. An empty text matches everything.
+     * Only those whose text or author contains [search], compared without case or accents. An empty text matches everything.
      *
      * The index on (posted_at, id) avoids a sort. The search has no index: a rare word reads every quote.
      */

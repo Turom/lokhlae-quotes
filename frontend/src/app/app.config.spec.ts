@@ -7,6 +7,7 @@ import { appConfig } from './app.config';
 const SOUP: QuoteResponse = {
   id: 6,
   content: 'Une soupe est une boisson.',
+  author: null,
   postedAt: '2021-08-17T15:26:00Z',
 };
 

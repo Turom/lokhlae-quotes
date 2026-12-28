@@ -193,6 +193,9 @@
       "QuoteResponse" : {
         "type" : "object",
         "properties" : {
+          "author" : {
+            "type" : [ "string", "null" ]
+          },
           "content" : {
             "type" : "string"
           },
@@ -205,7 +208,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "content", "id", "postedAt" ]
+        "required" : [ "author", "content", "id", "postedAt" ]
       }
     }
   }

@@ -22,3 +22,4 @@ runtime:
 
 docs: |-
   Change the ID in the path parameters.
+  `author` is null when it is not known.

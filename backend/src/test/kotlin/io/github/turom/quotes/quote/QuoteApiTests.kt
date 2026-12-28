@@ -42,6 +42,16 @@ class QuoteApiTests(
     }
 
     @Test
+    fun `a quote has an author when it is known`() {
+        val signed = save("Bonjour", author = "Camille")
+        val unsigned = save("Bonsoir")
+
+        mvc.get("/api/v1/quotes/$signed").andExpect { jsonPath("$.author") { value("Camille") } }
+        // Sent as null, not left out.
+        mvc.get("/api/v1/quotes/$unsigned").andExpect { content { json("""{"author": null}""") } }
+    }
+
+    @Test
     fun `the random quote is not the one to avoid`() {
         val current = save("Déjà affichée")
         val other = save("Autre")
@@ -134,6 +144,17 @@ class QuoteApiTests(
     }
 
     @Test
+    fun `the search finds a quote by its text or its author`() {
+        save("Le fromage est dans le tiroir", author = "Zoé")
+        save("Zoe a perdu le fromage")
+
+        search("zoé").andExpect { jsonPath("$.quotes.length()") { value(2) } }
+        search("fromage").andExpect { jsonPath("$.quotes.length()") { value(2) } }
+        // The end of the text followed by the author is not a match.
+        search("tiroir zoé").andExpect { jsonPath("$.quotes.length()") { value(0) } }
+    }
+
+    @Test
     fun `the search takes special characters literally`() {
         save("""100% d'accord""")
         save("""100 fois d'accord""")
@@ -151,6 +172,11 @@ class QuoteApiTests(
     }
 
     @Test
+    fun `the database refuses an author without any visible character`() {
+        assertThrows<DataIntegrityViolationException> { save("Bonjour", author = " ") }
+    }
+
+    @Test
     fun `a visitor cannot change the quotes`() {
         val id = save("Intouchable")
 
@@ -161,7 +187,8 @@ class QuoteApiTests(
     private fun save(
         content: String,
         postedAt: String = "2020-01-01T00:00:00Z",
-    ): Long = requireNotNull(quotes.save(Quote(content, Instant.parse(postedAt))).id)
+        author: String? = null,
+    ): Long = requireNotNull(quotes.save(Quote(content, author, Instant.parse(postedAt))).id)
 
     private fun random(except: Long): ResultActionsDsl = mvc.get("/api/v1/quotes/random?except=$except")
 

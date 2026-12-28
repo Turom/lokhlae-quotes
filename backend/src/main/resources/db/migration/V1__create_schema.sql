@@ -12,10 +12,14 @@ create table quotes (
     id          bigint generated always as identity primary key,
     -- At least one visible character: spaces and line breaks alone are refused.
     content     text not null check (content ~ '\S'),
+    -- Who said it, when it is known. Without an author it is null, never an empty text.
+    author      text check (author ~ '\S'),
     -- When the quote was published: the date of the post on X, or the one chosen in the back office.
     posted_at   timestamptz not null,
-    -- PostgreSQL keeps this copy up to date by itself. The search reads it instead of `content`.
-    search_text text not null generated always as (searchable(content)) stored
+    -- The text and the author, which the search reads. PostgreSQL keeps this copy up to date by itself.
+    -- The line break between them stops a search from matching the end of one with the start of the other.
+    -- coalesce is needed because adding null to a text gives null.
+    search_text text not null generated always as (searchable(content || E'\n' || coalesce(author, ''))) stored
 );
 
 -- The list is read in this order, starting from the end.

@@ -12,6 +12,8 @@ import java.time.Instant
 @Table(name = "quotes")
 class Quote(
     var content: String,
+    /** Who said it. Null when it is not known. */
+    var author: String? = null,
     /** A moment in UTC. The browser shows it in the visitor's time zone. */
     var postedAt: Instant = Instant.now(),
 ) {

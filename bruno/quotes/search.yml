@@ -21,4 +21,5 @@ runtime:
 
 docs: |-
   Case and accents are ignored: `etre` finds "Être".
+  It looks in the text of the quote and in its author: try `camille`.
   It accepts `size` and `after` too.
