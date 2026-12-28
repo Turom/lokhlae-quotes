@@ -4,8 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ShareService } from './share';
 
-const TEXT = 'Une soupe est une boisson.';
-
 describe('ShareService', () => {
   const url = `${location.origin}/en/quotes/6`;
   const copy = vi.fn<(text: string) => boolean>();
@@ -35,18 +33,18 @@ describe('ShareService', () => {
     return openMessage.mock.lastCall?.[0];
   }
 
-  it('opens the share menu of the device', async () => {
+  it('opens the share menu of the device with only the link', async () => {
     const share = vi.fn(() => Promise.resolve());
     stubShareMenu(share);
-    await service.share(TEXT, '/quotes/6');
+    await service.share('/quotes/6');
 
-    expect(share).toHaveBeenCalledWith({ text: TEXT, url });
+    expect(share).toHaveBeenCalledWith({ url });
     expect(copy).not.toHaveBeenCalled();
   });
 
   it('does nothing more when the visitor closes the share menu', async () => {
     stubShareMenu(() => Promise.reject(new DOMException('Closed', 'AbortError')));
-    await service.share(TEXT, '/quotes/6');
+    await service.share('/quotes/6');
 
     expect(copy).not.toHaveBeenCalled();
     expect(openMessage).not.toHaveBeenCalled();
@@ -54,14 +52,14 @@ describe('ShareService', () => {
 
   it('copies the link when the share menu fails', async () => {
     stubShareMenu(() => Promise.reject(new DOMException('Refused', 'NotAllowedError')));
-    await service.share(TEXT, '/quotes/6');
+    await service.share('/quotes/6');
 
     expect(copy).toHaveBeenCalledWith(url);
     expect(message()).toBe('Lien copié');
   });
 
   it('copies the link, in the current language, when the browser has no share menu', async () => {
-    await service.share(TEXT, '/quotes/6');
+    await service.share('/quotes/6');
 
     expect(copy).toHaveBeenCalledWith(url);
     expect(message()).toBe('Lien copié');
@@ -69,7 +67,7 @@ describe('ShareService', () => {
 
   it('says when the link could not be copied', async () => {
     copy.mockReturnValue(false);
-    await service.share(TEXT, '/quotes/6');
+    await service.share('/quotes/6');
 
     expect(message()).toBe('Impossible de copier le lien');
   });

@@ -14,7 +14,7 @@ export class ShareService {
   );
 
   /** Opens the share menu of the device, or copies the link where there is none. */
-  async share(text: string, path: string): Promise<void> {
+  async share(path: string): Promise<void> {
     // Location adds the base path, so a link shared from the English site opens in English.
     const url = new URL(this.location.prepareExternalUrl(path), this.document.location.origin).href;
     const navigator = this.document.defaultView?.navigator;
@@ -26,7 +26,7 @@ export class ShareService {
     }
 
     try {
-      await navigator.share({ text, url });
+      await navigator.share({ url });
     } catch (error) {
       // AbortError: the visitor closed the menu.
       if (!(error instanceof DOMException && error.name === 'AbortError')) {

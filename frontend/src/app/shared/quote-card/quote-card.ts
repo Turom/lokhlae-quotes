@@ -22,8 +22,6 @@ export class QuoteCard {
   private readonly shareService = inject(ShareService);
 
   protected share(): void {
-    const { author, content, id } = this.quote();
-    const text = author ? `${content}\n— ${author}` : content;
-    void this.shareService.share(text, quoteUrl(id));
+    void this.shareService.share(quoteUrl(this.quote().id));
   }
 }

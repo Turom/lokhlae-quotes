@@ -39,17 +39,10 @@ describe('QuoteCard', () => {
     expect(byTestId('quote-author')).toBeNull();
   });
 
-  it('shares the signed quote with a link to its page', async () => {
+  it('shares the link to the page of the quote', async () => {
     await show(SOUP);
     byTestId('share')?.click();
 
-    expect(share).toHaveBeenCalledWith('Une soupe est une boisson.\n— Camille', '/quotes/6');
-  });
-
-  it('shares only the text of a quote that has no author', async () => {
-    await show({ ...SOUP, author: null });
-    byTestId('share')?.click();
-
-    expect(share).toHaveBeenCalledWith('Une soupe est une boisson.', '/quotes/6');
+    expect(share).toHaveBeenCalledWith('/quotes/6');
   });
 });
