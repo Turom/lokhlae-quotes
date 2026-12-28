@@ -20,7 +20,7 @@ browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──
 | Path | Content |
 | --- | --- |
 | `api/openapi.json` | The contract between the backend and the frontend. Generated, never edited by hand. See [API contract](#api-contract) |
-| `backend/` | Kotlin 2.4, Spring Boot 4.2, Java 25, Gradle. Package `io.github.turom.quotes` |
+| `backend/` | Kotlin 2.5, Spring Boot 4.2, Java 25, Gradle. Package `io.github.turom.quotes` |
 | `backend/src/main/resources/db/migration/` | Flyway migrations |
 | `backend/src/main/resources/db/sample/` | Made-up quotes, loaded by the `local` profile only |
 | `frontend/` | Angular 22, Angular Material, SCSS, Vitest |
@@ -100,7 +100,7 @@ After every change to an endpoint, a DTO or `ErrorCode`, run `./gradlew generate
 Version 1.0 is the first one deployed to production. Until then nothing needs to stay compatible, so keep it simple:
 
 - One schema file, `V1__create_schema.sql`. Edit it directly and never add a `V2`.
-- After editing it, or the scripts in `docker/postgres/init/`, erase the local database, which Flyway would otherwise refuse, then import the quotes again (the made-up ones come back by themselves): `docker compose --profile app down -v`, then `docker compose up -d`.
+- After editing it, or the scripts in `docker/postgres/init/`, erase the local database, which Flyway would otherwise refuse, then import the quotes again with `./scripts/import-quotes.sh <file>` (the made-up ones come back by themselves): `docker compose --profile app down -v`, then `docker compose up -d`.
 - No version numbers to raise, no changelog, no tags or releases, no code to support an older API or schema.
 
 From 1.0 on:
@@ -111,7 +111,7 @@ From 1.0 on:
 
 ## Backend conventions
 
-- One package per feature (`quote`, `auth`), not per technical layer. `config` and `error` hold what is shared.
+- One package per feature (`quote`, and `auth` once the login exists), not per technical layer. `config` and `error` hold what is shared.
 - REST paths start with `/api/v1`. nginx forwards only `/api` to the backend.
 - Controllers receive and return DTOs, never JPA entities.
 - Errors use the standard problem format (RFC 9457) plus a `code` from `ErrorCode`. Throw `ApiException`. The frontend translates the code and never shows `title` or `detail`.
@@ -169,7 +169,10 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 - Pages are lazy loaded, the back office included. Heavy modules, such as the forms and Material's form fields, must stay out of what the home page downloads: never import them in the toolbar, the footer or a component that the home page uses.
 - In the tests, find an element with `byTestId('…')`, or several with `allByTestId('…')`, from `src/app/testing/by-test-id.ts`, and give it a `data-test-id` in the template. No `querySelector` with a tag or a class, and no search by text. Check a text only when it comes from the data of the test, such as the content of a quote.
 - Every page has one `h1`, and one element with `data-page-focus`, which gets the focus after a navigation (`PageFocusService`). It is the `h1` with `tabindex="-1"`, unless something else is more useful to a screen reader. It must be there before the data arrives.
+- The tab title is only the name of the site, except on the list, where it also contains the `h1`.
 - Mobile first. Check every page at 375 px wide, in light and dark.
+- No width written in a media query. Use `ScreenService`, which follows the breakpoints of Angular's CDK.
+- The header and the footer stay on screen. Anything else that sticks to the bottom goes above the footer, with `bottom: var(--footer-height)`.
 - Colours come from Material's `--mat-sys-*` variables. No fixed colours, which break one of the themes. The purples of the brand are set once, as theme overrides in `src/app/scss/_material.scss`.
 - Change the look of a Material component only with Material's tokens: `mat.theme` and `mat.<component>-overrides` in `src/app/scss/_material.scss` for the whole app, `mat.<component>-overrides` in a component for one place. Never write custom CSS or `!important` on a Material component. To position one, style an element around it.
 - Animate with CSS only, inside `@media (prefers-reduced-motion: no-preference)`. The animations of the whole page are in `src/app/scss/_animations.scss`.
