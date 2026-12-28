@@ -15,6 +15,9 @@ module.exports = tseslint.config(
     ],
     processor: angular.processInlineTemplates,
     rules: {
+      '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+      // Styles always have their own file.
+      '@angular-eslint/component-max-inline-declarations': ['error', { styles: 0 }],
       '@angular-eslint/component-selector': [
         'error',
         { type: 'element', prefix: 'app', style: 'kebab-case' },

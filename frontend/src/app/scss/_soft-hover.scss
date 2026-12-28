@@ -1,0 +1,38 @@
+@use '@angular/material' as mat;
+
+// For an element around one of the small buttons. Material shows its hover and focus colour at once, and has
+// no setting to change that. So this hides Material's colour, and the element fades in the same one.
+@mixin soft-hover {
+  display: inline-grid;
+
+  @include mat.icon-button-overrides(
+    (
+      hover-state-layer-opacity: 0,
+      focus-state-layer-opacity: 0,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      text-hover-state-layer-opacity: 0,
+      text-focus-state-layer-opacity: 0,
+    )
+  );
+
+  &:has(:focus-visible) {
+    @include -colored;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @include -colored;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 300ms ease-out;
+  }
+}
+
+@mixin -colored {
+  background-color: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent);
+}

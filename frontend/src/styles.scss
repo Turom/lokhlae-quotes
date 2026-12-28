@@ -1,17 +1,22 @@
-@use '@angular/material' as mat;
+@use '@angular/cdk';
+@use './app/scss/material';
+@use './app/scss/animations';
+
+// The class cdk-visually-hidden, for texts that only screen readers need.
+@include cdk.a11y-visually-hidden();
 
 html {
-  // Follows the light or dark setting of the device.
+  // The default theme. ThemeService changes it when the visitor chooses the light one.
   // Material's colours are CSS variables built with light-dark(), so nothing else has to change.
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  @include mat.theme(
-    (
-      color: mat.$violet-palette,
-      typography: 'Roboto Variable',
-      density: 0,
-    )
-  );
+  // The thumb, then the track.
+  scrollbar-color: var(--mat-sys-primary-fixed) var(--mat-sys-surface);
+}
+
+::selection {
+  background: var(--mat-sys-primary-fixed);
+  color: var(--mat-sys-on-primary-fixed);
 }
 
 body {

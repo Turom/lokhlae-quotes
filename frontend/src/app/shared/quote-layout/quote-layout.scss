@@ -1,0 +1,72 @@
+@use '@angular/material' as mat;
+@use '../../scss/button-fill' as *;
+
+// The quote in the middle, and a big button that stays at the bottom, in reach of the thumb.
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.spinner {
+  display: grid;
+  justify-content: center;
+}
+
+app-quote-card {
+  transition: opacity 150ms;
+
+  &.loading {
+    opacity: 0.5;
+    transition-delay: 300ms;
+  }
+}
+
+// Holds the button, which only gets Material's tokens. The background hides a long quote that
+// scrolls behind.
+.action {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  // The full width of a phone, but not of a computer.
+  grid-template-columns: min(100%, $button-max-width);
+  justify-content: center;
+  padding-top: 0.5rem;
+  padding-bottom: 2.5rem;
+  background: var(--mat-sys-surface);
+
+  @include mat.button-overrides(
+    (
+      outlined-container-height: 4rem,
+      outlined-label-text-size: 1.25rem,
+      outlined-outline-color: var(--mat-sys-primary-fixed),
+      outlined-outline-width: 2px,
+    )
+  );
+}
+
+.button-fill {
+  @include button-fill;
+}
+
+// On a wide screen, the button is halfway between the quote and the footer.
+:host(.wide) {
+  justify-content: space-evenly;
+  gap: 0;
+
+  .content {
+    flex: none;
+  }
+
+  .action {
+    padding-block: 1rem;
+  }
+}

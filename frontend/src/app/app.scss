@@ -1,11 +1,57 @@
+// The name of the site. Only the outer half of the border is visible.
+$border-width: 5px;
+$fade-speed: 200ms;
+
+@mixin filled {
+  color: var(--mat-sys-primary-fixed);
+  -webkit-text-stroke-color: var(--mat-sys-surface);
+}
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .brand {
-  color: inherit;
+  // Pushes the rest of the toolbar to the right.
+  margin-inline-end: auto;
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
   text-decoration: none;
+
+  // Hollow letters: the colour of the page, with a purple border.
+  color: var(--mat-sys-surface);
+  -webkit-text-stroke: $border-width var(--mat-sys-primary-fixed);
+  // Draws the border first, so that the letters cover its inner half.
+  paint-order: stroke fill;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color $fade-speed ease-out,
+      -webkit-text-stroke-color $fade-speed ease-out;
+  }
+
+  &:focus-visible {
+    @include filled;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @include filled;
+    }
+  }
 }
 
 main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
+  width: 100%;
   max-width: 60rem;
   margin-inline: auto;
-  padding: 1rem;
+  // No padding at the bottom: the pages end with their own space.
+  padding: 1rem 1rem 0;
 }

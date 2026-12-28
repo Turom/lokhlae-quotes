@@ -1,0 +1,52 @@
+@use '@angular/material' as mat;
+
+// The look of Angular Material in the whole app.
+html {
+  @include mat.theme(
+    (
+      color: mat.$violet-palette,
+      typography: 'Roboto Variable',
+      density: 0,
+    ),
+    $overrides: (
+      // The purple of the brand. The dark theme needs a lighter one for texts.
+      primary: light-dark(#7c3aed, #c4b5fd),
+      // Material's "fixed" colours are the same in both themes.
+      primary-fixed: #7c3aed,
+      on-primary-fixed: #ffffff
+    )
+  );
+
+  // Buttons have square corners.
+  @include mat.button-overrides(
+    (
+      outlined-container-shape: var(--mat-sys-corner-none),
+      text-container-shape: var(--mat-sys-corner-none),
+    )
+  );
+  @include mat.icon-button-overrides(
+    (
+      container-shape: var(--mat-sys-corner-none),
+      icon-color: var(--mat-sys-primary),
+      state-layer-color: var(--mat-sys-primary),
+    )
+  );
+
+  // A border around the button that has the keyboard focus.
+  @include mat.strong-focus-indicators(
+    (
+      border-color: var(--mat-sys-primary),
+      border-width: 2px,
+      border-radius: var(--mat-sys-corner-none),
+    )
+  );
+
+  // The snackbar is purple in both themes.
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-primary-fixed),
+      container-shape: var(--mat-sys-corner-none),
+      supporting-text-color: var(--mat-sys-on-primary-fixed),
+    )
+  );
+}

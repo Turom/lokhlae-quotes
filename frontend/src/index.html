@@ -2,10 +2,12 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>Lokhlae</title>
+    <title>Loky No Context</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <!-- The colour of the browser bar, where the browser allows it. The same purple as in _material.scss. -->
+    <meta name="theme-color" content="#7c3aed" />
     <!-- For the previews of links, in Discord for example. On the page of a quote, nginx replaces the title with the tags of
     the quote, which come from the backend. If the backend cannot answer, the title stays. See nginx.conf. -->
     <meta property="og:type" content="website" />
@@ -14,6 +16,7 @@
     <meta property="og:title" content="Loky No Context" />
     <!--# endblock -->
     <!--# include virtual="/preview/$quote_id" stub="site" -->
+    <script src="theme.js"></script>
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
   </head>
   <body>

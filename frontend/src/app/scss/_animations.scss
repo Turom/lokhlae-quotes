@@ -1,0 +1,57 @@
+// The animations of the whole page. The browser shows a picture of the old page and one of the new page,
+// and these names select them. They only work in a global file.
+// The router fades from one page to the next by itself, see withViewTransitions() in app.config.ts.
+
+// The circle that changes the theme.
+$reveal-speed: 500ms;
+// The width of its soft edge. 1vmax is 1% of the longest side of the screen. 0vmax gives a sharp edge.
+$reveal-blur: 5vmax;
+
+// The theme changes in a circle that grows from its button. RevealService sets the class and the centre.
+html.reveal {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  // The circle is a hole in the old page, which is on top. Not the opposite: Safari applies the mask a
+  // moment too late, and a new page on top would blink.
+  &::view-transition-old(root) {
+    z-index: 1;
+    // "both" keeps the hole open at the end. Without it, the old page comes back for an instant.
+    animation: reveal $reveal-speed ease-in-out both;
+    // Only the black part of the mask is visible. The gradient gives the circle a soft edge.
+    mask: radial-gradient(
+      circle at var(--reveal-x) var(--reveal-y),
+      transparent calc(var(--reveal-radius) - #{$reveal-blur}),
+      black var(--reveal-radius)
+    );
+  }
+}
+
+// Declared as a length. Otherwise the browser cannot animate it gradually.
+@property --reveal-radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes reveal {
+  from {
+    --reveal-radius: 0px;
+  }
+
+  // Far enough for the soft edge to leave the screen, from any corner.
+  to {
+    --reveal-radius: #{144vmax + $reveal-blur};
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

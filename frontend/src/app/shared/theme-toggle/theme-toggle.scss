@@ -1,0 +1,17 @@
+@use '../../scss/soft-hover' as *;
+
+:host {
+  @include soft-hover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  svg {
+    transition: rotate 400ms ease-out;
+  }
+
+  @media (hover: hover) {
+    button:hover svg {
+      rotate: 60deg;
+    }
+  }
+}

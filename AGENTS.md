@@ -152,12 +152,27 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 ## Frontend conventions
 
 - Standalone components, `inject()`, signals, and `input()` / `output()`. The app has no zone.js, so state shown in a template must be a signal.
+- Declare types with `type`, not `interface`. ESLint checks it. The generated files in `src/app/api/` are the exception.
+- Folders in `src/app/`:
+  - `model/`: our types, one per file, such as `theme.model.ts`.
+  - `services/`: one folder per service, with the service and its spec, such as `services/theme/theme.ts` for `ThemeService`.
+  - `shared/`: the components that several pages use, or that are on every page.
+  - `testing/`: what several specs use.
+  - `scss/`: the styles that belong to no single component. `src/styles.scss` loads the ones of the whole app.
+  - `feature/`: one folder per feature, such as `feature/home/` and `feature/quote/`, with its components inside.
+- Styles always go in the component's `.scss` file, even for one line, never in the `.ts` file. ESLint checks it.
 - Forms use Signal Forms (`@angular/forms/signals`), not reactive or template-driven forms.
+- The paths of the pages are declared once, in `src/app/app.paths.ts`. The routes and every link use them. Only the tests write a path in full, to notice when one changes.
 - Route parameters arrive as component inputs.
 - Call the API through the generated services, with `rxResource` to read data: `stream: () => this.quotesService.getQuote({ id })`. No API path in a component.
+- When a page cannot be shown, replace its content with `<app-error-page [code]="…" (retry)="…" />`, and get the code with `toErrorCode(resource.error())`. A new `ErrorCode` needs a text in `shared/error-page/error-page.ts`, or the build fails.
 - Pages are lazy loaded.
+- In the tests, find an element with `byTestId('…')` from `src/app/testing/by-test-id.ts`, and give it a `data-test-id` in the template. No `querySelector` with a tag or a class, and no search by text. Check a text only when it comes from the data of the test, such as the content of a quote.
+- Every page has one `h1`, and one element with `data-page-focus`, which gets the focus after a navigation (`PageFocusService`). It is the `h1` with `tabindex="-1"`, unless something else is more useful to a screen reader. It must be there before the data arrives.
 - Mobile first. Check every page at 375 px wide, in light and dark.
-- Colours come from Material's `--mat-sys-*` variables. No fixed colours, which break one of the themes.
+- Colours come from Material's `--mat-sys-*` variables. No fixed colours, which break one of the themes. The purples of the brand are set once, as theme overrides in `src/app/scss/_material.scss`.
+- Change the look of a Material component only with Material's tokens: `mat.theme` and `mat.<component>-overrides` in `src/app/scss/_material.scss` for the whole app, `mat.<component>-overrides` in a component for one place. Never write custom CSS or `!important` on a Material component. To position one, style an element around it.
+- Animate with CSS only, inside `@media (prefers-reduced-motion: no-preference)`. The animations of the whole page are in `src/app/scss/_animations.scss`.
 - No external scripts, styles, fonts or images: the Content-Security-Policy in `nginx.conf` blocks them.
 
 ### Languages

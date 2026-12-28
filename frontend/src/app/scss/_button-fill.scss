@@ -1,0 +1,60 @@
+@use 'sass:math';
+@use '@angular/material' as mat;
+
+// The widest button that the circle can cover.
+$button-max-width: 24rem;
+$circle-speed: 150ms;
+$text-speed: 350ms;
+// How much of the circle is its soft edge. 0% gives a sharp edge.
+$blur: 15%;
+
+// For an element around the big button. On hover, a purple circle grows from its middle.
+@mixin button-fill {
+  display: grid;
+  // A circle with a soft edge, like the one that changes the theme.
+  background: radial-gradient(
+      circle closest-side,
+      var(--mat-sys-primary-fixed) (100% - $blur),
+      transparent
+    )
+    no-repeat center / 0 0;
+  color: var(--mat-sys-primary);
+
+  // The button takes the colour of this element, which can change gradually.
+  @include mat.button-overrides(
+    (
+      outlined-label-text-color: currentColor,
+      // The purple replaces Material's own hover and focus colour.
+      outlined-hover-state-layer-opacity: 0,
+      outlined-focus-state-layer-opacity: 0,
+    )
+  );
+
+  &:has(:focus-visible) {
+    @include -filled;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      @include -filled;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-size $circle-speed ease-out,
+      color $text-speed ease-out,
+      scale 150ms ease-out;
+
+    &:active {
+      scale: 0.97;
+    }
+  }
+}
+
+@mixin -filled {
+  // Without its soft edge, the circle must still cover the widest button, and a little more for its corners.
+  $size: math.div($button-max-width + 1.5rem, 1 - math.div($blur, 100%));
+  background-size: $size $size;
+  color: var(--mat-sys-on-primary-fixed);
+}

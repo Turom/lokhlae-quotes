@@ -1,0 +1,47 @@
+@use '@angular/material' as mat;
+@use '../../scss/button-fill' as *;
+
+// Fills the page, with the card and the button in the middle. The card is as wide as its text.
+:host {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  gap: 1.5rem;
+
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: var(--mat-sys-corner-none),
+      outlined-outline-color: var(--mat-sys-error),
+    )
+  );
+  @include mat.button-overrides(
+    (
+      outlined-outline-color: var(--mat-sys-primary-fixed),
+    )
+  );
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+svg {
+  flex: none;
+  width: 2.5rem;
+  color: var(--mat-sys-error);
+}
+
+p {
+  margin: 0;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.5rem);
+  line-height: 1.4;
+}
+
+.button-fill {
+  justify-self: center;
+
+  @include button-fill;
+}

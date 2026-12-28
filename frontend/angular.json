@@ -29,8 +29,13 @@
                 "input": "public"
               }
             ],
-            "styles": ["@fontsource-variable/roboto/wght.css", "src/styles.scss"],
-            "polyfills": ["@angular/localize/init"]
+            "styles": [
+              "@fontsource-variable/roboto/wght.css",
+              "@fontsource-variable/lora/wght.css",
+              "src/styles.scss"
+            ],
+            "polyfills": ["@angular/localize/init"],
+            "i18nMissingTranslation": "error"
           },
           "configurations": {
             "production": {

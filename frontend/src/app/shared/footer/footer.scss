@@ -1,0 +1,26 @@
+@use '../../scss/soft-hover' as *;
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.soft-hover {
+  @include soft-hover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  svg {
+    transition: rotate 300ms ease-out;
+  }
+
+  @media (hover: hover) {
+    a:hover svg {
+      rotate: -15deg;
+    }
+  }
+}

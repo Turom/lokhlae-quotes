@@ -1,0 +1,19 @@
+@if (errorCode(); as code) {
+  <app-error-page [code]="code" (retry)="tryAgain()" />
+} @else {
+  <div class="content" aria-live="polite">
+    @if (quote(); as quote) {
+      <app-quote-card [class.loading]="loading()" [quote]="quote" />
+    } @else {
+      <div class="spinner">
+        <mat-spinner diameter="40" aria-label="Chargement" i18n-aria-label="@@loading" />
+      </div>
+    }
+  </div>
+
+  <div class="action">
+    <div class="button-fill">
+      <ng-content />
+    </div>
+  </div>
+}

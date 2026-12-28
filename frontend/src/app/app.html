@@ -1,7 +1,14 @@
-<mat-toolbar>
-  <a class="brand" routerLink="/" translate="no" i18n="@@app.name">Lokhlae</a>
-</mat-toolbar>
+<header>
+  <mat-toolbar>
+    <a class="brand" data-test-id="brand" [routerLink]="homeUrl" translate="no" i18n="@@app.name">
+      Loky No Context
+    </a>
+    <app-theme-toggle />
+  </mat-toolbar>
+</header>
 
 <main>
-  <router-outlet />
+  <router-outlet (activate)="pageFocus.pageOpened()" />
 </main>
+
+<app-footer />

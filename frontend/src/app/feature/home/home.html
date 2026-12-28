@@ -1,0 +1,21 @@
+<h1 class="cdk-visually-hidden" data-test-id="home-title" i18n="@@home.title">
+  Citations sans contexte
+</h1>
+
+<app-quote-layout
+  [quote]="quote()"
+  [loading]="random.isLoading()"
+  [error]="random.error()"
+  (retry)="random.reload()"
+>
+  <!-- The focus arrives here from another page. The quote is then read by itself, like after a click. -->
+  <button
+    matButton="outlined"
+    type="button"
+    data-page-focus
+    data-test-id="another-quote"
+    (click)="showAnother()"
+  >
+    <span i18n="@@quote.another">Une autre !</span>
+  </button>
+</app-quote-layout>

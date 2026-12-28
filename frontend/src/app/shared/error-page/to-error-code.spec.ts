@@ -1,0 +1,27 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { toErrorCode } from './to-error-code';
+
+describe('toErrorCode', () => {
+  it('is undefined without an error', () => {
+    expect(toErrorCode(undefined)).toBeUndefined();
+  });
+
+  it('gives the code of the API', () => {
+    const error = new HttpErrorResponse({ status: 404, error: { code: 'QUOTE_NOT_FOUND' } });
+
+    expect(toErrorCode(error)).toBe('QUOTE_NOT_FOUND');
+  });
+
+  it('says when the server did not answer', () => {
+    expect(toErrorCode(new HttpErrorResponse({ status: 0 }))).toBe('SERVER_UNREACHABLE');
+  });
+
+  it.each([
+    ['a code it does not know', new HttpErrorResponse({ status: 418, error: { code: 'NEW' } })],
+    ['an answer without a code', new HttpErrorResponse({ status: 502, error: '<html></html>' })],
+    ['an answer without a body', new HttpErrorResponse({ status: 500, error: null })],
+    ['a bug', new Error('Oops')],
+  ])('gives the general code for %s', (_, error) => {
+    expect(toErrorCode(error)).toBe('INTERNAL_ERROR');
+  });
+});

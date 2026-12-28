@@ -1,0 +1,25 @@
+<h1
+  class="cdk-visually-hidden"
+  tabindex="-1"
+  data-page-focus
+  data-test-id="quote-title"
+  i18n="@@quote.title"
+>
+  Citation sans contexte
+</h1>
+
+<app-quote-layout
+  [quote]="quote.hasValue() ? quote.value() : undefined"
+  [loading]="quote.isLoading()"
+  [error]="quote.error()"
+  (retry)="quote.reload()"
+>
+  <a
+    matButton="outlined"
+    data-test-id="another-quote"
+    [routerLink]="homeUrl"
+    i18n="@@quote.another"
+  >
+    Une autre !
+  </a>
+</app-quote-layout>

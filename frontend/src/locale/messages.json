@@ -1,9 +1,26 @@
 {
   "locale": "fr",
   "translations": {
-    "app.name": "Lokhlae",
-    "home.pageTitle": "Lokhlae, citations sans contexte",
-    "home.title": "Citations sans contexte",
-    "home.comingSoon": "Les citations arrivent bientôt."
+    "app.name": " Loky No Context ",
+    "home.title": " Citations sans contexte\n",
+    "quote.another": "Une autre !",
+    "quote.title": " Citation sans contexte\n",
+    "share.linkCopied": "Lien copié",
+    "share.linkNotCopied": "Impossible de copier le lien",
+    "error.retry": "Réessayer",
+    "error.quoteNotFound": "Y'a rien ici.",
+    "error.invalidRequest": "J'en veux pas de ta requête.",
+    "error.unauthenticated": "Pas connecté.",
+    "error.forbidden": "Tu te crois chez Mémé ? Accès interdit.",
+    "error.notFound": "Ça existe pas !",
+    "error.internal": "Ouais bah ça a foiré..",
+    "error.serverUnreachable": "Impossible de joindre le serveur. Ptet qu'Internet est mort.",
+    "footer.navigation": "Liens du site",
+    "footer.websiteLabel": "lokhlae.me (nouvel onglet)",
+    "footer.website": " lokhlae.me ",
+    "footer.sourceCode": "Code source sur GitHub (nouvel onglet)",
+    "quote.share": "Partager",
+    "loading": "Chargement",
+    "theme.dark": "Thème sombre"
   }
 }

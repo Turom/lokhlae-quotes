@@ -1,9 +1,26 @@
 {
   "locale": "en",
   "translations": {
-    "app.name": "Lokhlae",
-    "home.pageTitle": "Lokhlae, quotes without context",
+    "app.name": "Loky No Context",
+    "footer.navigation": "Site links",
+    "footer.website": "lokhlae.me",
+    "footer.websiteLabel": "lokhlae.me (new tab)",
+    "footer.sourceCode": "Source code on GitHub (new tab)",
     "home.title": "Quotes without context",
-    "home.comingSoon": "The quotes are coming soon."
+    "loading": "Loading",
+    "quote.share": "Share",
+    "share.linkCopied": "Link copied",
+    "share.linkNotCopied": "Could not copy the link",
+    "quote.title": "Quote without context",
+    "theme.dark": "Dark theme",
+    "quote.another": "Another one!",
+    "error.retry": "Try again",
+    "error.quoteNotFound": "There's nothing here.",
+    "error.invalidRequest": "I don't want your request.",
+    "error.unauthenticated": "Not logged in.",
+    "error.forbidden": "You think you're at Grandma's? No entry.",
+    "error.notFound": "That doesn't exist!",
+    "error.internal": "Yeah, well, that went wrong..",
+    "error.serverUnreachable": "Could not reach the server. Maybe the Internet is dead."
   }
 }
