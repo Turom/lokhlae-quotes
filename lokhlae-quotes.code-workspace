@@ -6,9 +6,34 @@
     },
     {
       "path": "backend"
+    },
+    {
+      "path": "frontend"
     }
   ],
   "settings": {
+    // Formats the frontend files with Prettier when you save. Only where a Prettier configuration exists.
+    "prettier.requireConfig": true,
+    "[typescript]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true
+    },
+    "[html]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true
+    },
+    "[scss]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true
+    },
+    "[json]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true
+    },
+    "[jsonc]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.formatOnSave": true
+    },
     "workbench.colorCustomizations": {
       "titleBar.activeBackground": "#5b21b6",
       "titleBar.activeForeground": "#ffffff",

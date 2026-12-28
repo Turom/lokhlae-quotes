@@ -44,7 +44,7 @@ docker compose --profile app down
 
 ## Open the project in VS Code
 
-Open `lokhlae-quotes.code-workspace` (**File > Open Workspace from File**), not the folder. It lists `backend/` separately, because the Kotlin extension only looks for a Gradle project at the root of a listed folder. Without it, Kotlin files have colours but no types or navigation.
+Open `lokhlae-quotes.code-workspace` (**File > Open Workspace from File**), not the folder. It lists `backend/` separately, because the Kotlin extension only looks for a Gradle project at the root of a listed folder. Without it, Kotlin files have colours but no types or navigation. It lists `frontend/` too, so that Prettier finds its settings there.
 
 ## Development servers
 
