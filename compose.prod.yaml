@@ -1,0 +1,155 @@
+# The server. It runs the images that GitHub built, and compiles nothing.
+#
+# On the server, .env contains:
+#   COMPOSE_FILE=compose.prod.yaml     so that every `docker compose` command uses this file
+#   SITE_ADDRESS=<the domain, or the IP address>
+#   CERTIFICATE=ip                    only when SITE_ADDRESS is an IP address
+#   IMAGE_TAG=<the commit to run>
+#
+# This file is complete on purpose, instead of adding to compose.yaml, which publishes PostgreSQL's port.
+# Ports published by Docker bypass the firewall: only Caddy may have a `ports` entry here.
+name: lokhlae-quotes-prod
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      CERTIFICATE: ${CERTIFICATE:-domain}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/caddy:/etc/caddy:ro
+      # The certificates. Without this volume, each new container would ask for new ones, and Let's Encrypt limits them.
+      - caddy-data:/data
+    networks:
+      public:
+      proxy:
+        # Fixed, because nginx trusts this address only. See docker/nginx/real-ip.conf.
+        ipv4_address: 172.30.0.2
+    depends_on:
+      frontend:
+        condition: service_started
+    mem_limit: 128m
+    read_only: true
+    tmpfs:
+      - /config
+      - /tmp
+    cap_drop: ["ALL"]
+    # The only right it needs: open ports 80 and 443.
+    cap_add: ["NET_BIND_SERVICE"]
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    image: ghcr.io/turom/lokhlae-quotes-frontend:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    volumes:
+      - ./docker/nginx/real-ip.conf:/etc/nginx/conf.d/real-ip.conf:ro
+    networks:
+      - proxy
+      - web
+    depends_on:
+      backend:
+        condition: service_healthy
+    mem_limit: 64m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
+  backend:
+    image: ghcr.io/turom/lokhlae-quotes-backend:${IMAGE_TAG:-main}
+    restart: unless-stopped
+    environment:
+      # No Spring profile: the defaults of application.yaml are the production values.
+      DB_HOST: postgres
+    secrets:
+      # Not the superuser password: the backend never needs it.
+      - db_owner_password
+      - db_app_password
+    networks:
+      - data
+      - web
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The Java image has no curl, so bash opens the connection itself.
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /actuator/health/readiness HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          head -n 1 <&3 | grep -q ' 200'
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      # Failures don't count during the start, which is slow with one core.
+      start_period: 180s
+      start_interval: 5s
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
+  postgres:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quotes
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_superuser_password
+    secrets:
+      - db_superuser_password
+      - db_owner_password
+      - db_app_password
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "quotes_app", "-d", "quotes"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
+      start_interval: 2s
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+
+# `internal` networks have no access to the internet, in either direction. Only Caddy has one.
+networks:
+  public:
+    # Without IPv6 here, Docker would give the same address to all IPv6 visitors, who would share one rate limit.
+    enable_ipv6: true
+  proxy:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          # The addresses given automatically start higher, so that nothing else takes Caddy's.
+          ip_range: 172.30.0.128/25
+  web:
+    internal: true
+  data:
+    internal: true
+
+volumes:
+  postgres-data:
+  caddy-data:
+
+# Files created on the server by scripts/generate-secrets.sh. Containers read them in /run/secrets.
+secrets:
+  db_superuser_password:
+    file: ./secrets/db_superuser_password
+  db_owner_password:
+    file: ./secrets/db_owner_password
+  db_app_password:
+    file: ./secrets/db_app_password

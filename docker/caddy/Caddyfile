@@ -1,0 +1,33 @@
+{
+	servers {
+		# HTTP/3 needs UDP port 443, which is not published.
+		protocols h1 h2
+	}
+	# Browsers don't say which site they want when the address is an IP.
+	default_sni {$SITE_ADDRESS}
+}
+
+# How to get the HTTPS certificate. CERTIFICATE chooses one of these two.
+# With a domain, the defaults of Caddy are right: it gets a certificate from Let's Encrypt and renews it.
+(domain) {
+}
+
+# Let's Encrypt gives a certificate for an IP address only with this profile. It lasts 6 days, and Caddy renews it.
+(ip) {
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
+}
+
+# Caddy also redirects HTTP to HTTPS.
+{$SITE_ADDRESS} {
+	import {$CERTIFICATE:domain}
+
+	# Until version 1.0, asks search engines not to list the site. Remove this line at the launch.
+	header X-Robots-Tag "noindex, nofollow"
+
+	# Caddy replaces the X-Forwarded-* headers that a visitor sends, so nginx can trust them.
+	reverse_proxy frontend:8080
+}

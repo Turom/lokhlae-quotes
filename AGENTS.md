@@ -17,6 +17,8 @@ Lokhlae quotes: a public site that shows random quotes, with a protected back of
 browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──► PostgreSQL
 ```
 
+On the server, Caddy stands in front of nginx for HTTPS.
+
 | Path | Content |
 | --- | --- |
 | `api/openapi.json` | The contract between the backend and the frontend. Generated, never edited by hand. See [API contract](#api-contract) |
@@ -32,9 +34,11 @@ browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──
 | `.githooks/` | Git hooks: quick checks before a commit, all of them before a push |
 | `bruno/` | Bruno collection to call the API by hand. Update it with every endpoint |
 | `docker/postgres/init/` | Creates the database roles and installs `unaccent`. Runs once, on an empty volume |
-| `.github/workflows/checks.yml` | Checks that GitHub runs on every pull request and every push to `main` |
+| `docker/caddy/`, `docker/nginx/` | Production only: HTTPS, and the visitor's real address for nginx |
+| `.github/workflows/checks.yml` | Checks that GitHub runs on every pull request and every push to `main`. On `main`, it then publishes the images on ghcr.io |
 | `.github/dependabot.yml` | Monthly pull requests to update the GitHub actions, npm and Gradle dependencies |
 | `compose.yaml` | Local PostgreSQL. Profile `app` adds the backend and frontend |
+| `compose.prod.yaml` | The server: Caddy and the published images. When a service changes in `compose.yaml`, check this file too |
 | `secrets/` | Local passwords, ignored by Git |
 | `docs/` | Explanations of Docker, security and the VPS. Local only, ignored by Git |
 
@@ -188,7 +192,7 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 
 ## Limits of the server
 
-1 core, 2 GB of memory, 20 GB of disk. Images are not built there. PostgreSQL must never publish a port there, because Docker bypasses the firewall.
+1 core, 2 GB of memory, 20 GB of disk. Images are not built there: GitHub builds them. Only Caddy publishes ports there, never PostgreSQL, because Docker bypasses the firewall.
 
 ## Not decided yet
 

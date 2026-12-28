@@ -6,6 +6,7 @@ A web application that shows random quotes, without context.
 - `frontend/`: Angular application, in French (default) and English
 - `api/openapi.json`: the contract between the two, generated from the Kotlin code
 - `compose.yaml`: PostgreSQL and the full stack in Docker
+- `compose.prod.yaml`: the same on a server, with HTTPS and the images built by GitHub
 
 ## Two ways to run it
 
