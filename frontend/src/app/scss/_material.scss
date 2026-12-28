@@ -17,10 +17,11 @@ html {
     )
   );
 
-  // Buttons have square corners.
+  // Square corners everywhere, and a purple border.
   @include mat.button-overrides(
     (
       outlined-container-shape: var(--mat-sys-corner-none),
+      outlined-outline-color: var(--mat-sys-primary-fixed),
       text-container-shape: var(--mat-sys-corner-none),
     )
   );
@@ -29,6 +30,19 @@ html {
       container-shape: var(--mat-sys-corner-none),
       icon-color: var(--mat-sys-primary),
       state-layer-color: var(--mat-sys-primary),
+    )
+  );
+
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: var(--mat-sys-corner-none),
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      // With its unit, because Material adds it to the space on the left of the text.
+      outlined-container-shape: 0px,
+      outlined-outline-color: var(--mat-sys-primary-fixed),
     )
   );
 

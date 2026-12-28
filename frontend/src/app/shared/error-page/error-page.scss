@@ -10,13 +10,7 @@
 
   @include mat.card-overrides(
     (
-      outlined-container-shape: var(--mat-sys-corner-none),
       outlined-outline-color: var(--mat-sys-error),
-    )
-  );
-  @include mat.button-overrides(
-    (
-      outlined-outline-color: var(--mat-sys-primary-fixed),
     )
   );
 }

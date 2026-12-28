@@ -166,8 +166,8 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 - Route parameters arrive as component inputs.
 - Call the API through the generated services, with `rxResource` to read data: `stream: () => this.quotesService.getQuote({ id })`. No API path in a component.
 - When a page cannot be shown, replace its content with `<app-error-page [code]="…" (retry)="…" />`, and get the code with `toErrorCode(resource.error())`. A new `ErrorCode` needs a text in `shared/error-page/error-page.ts`, or the build fails.
-- Pages are lazy loaded.
-- In the tests, find an element with `byTestId('…')` from `src/app/testing/by-test-id.ts`, and give it a `data-test-id` in the template. No `querySelector` with a tag or a class, and no search by text. Check a text only when it comes from the data of the test, such as the content of a quote.
+- Pages are lazy loaded, the back office included. Heavy modules, such as the forms and Material's form fields, must stay out of what the home page downloads: never import them in the toolbar, the footer or a component that the home page uses.
+- In the tests, find an element with `byTestId('…')`, or several with `allByTestId('…')`, from `src/app/testing/by-test-id.ts`, and give it a `data-test-id` in the template. No `querySelector` with a tag or a class, and no search by text. Check a text only when it comes from the data of the test, such as the content of a quote.
 - Every page has one `h1`, and one element with `data-page-focus`, which gets the focus after a navigation (`PageFocusService`). It is the `h1` with `tabindex="-1"`, unless something else is more useful to a screen reader. It must be there before the data arrives.
 - Mobile first. Check every page at 375 px wide, in light and dark.
 - Colours come from Material's `--mat-sys-*` variables. No fixed colours, which break one of the themes. The purples of the brand are set once, as theme overrides in `src/app/scss/_material.scss`.

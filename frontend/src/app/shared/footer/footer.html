@@ -26,6 +26,19 @@
     </span>
     <span class="soft-hover">
       <a
+        matButton
+        ariaCurrentWhenActive="page"
+        routerLinkActive
+        data-test-id="list-link"
+        [routerLink]="listUrl"
+        [routerLinkActiveOptions]="{ exact: true }"
+        i18n="@@footer.list"
+      >
+        Liste
+      </a>
+    </span>
+    <span class="soft-hover">
+      <a
         matIconButton
         href="https://github.com/Turom/lokhlae-quotes"
         target="_blank"

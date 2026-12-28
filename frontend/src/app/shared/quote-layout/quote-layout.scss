@@ -34,7 +34,7 @@ app-quote-card {
 // scrolls behind.
 .action {
   position: sticky;
-  bottom: 0;
+  bottom: var(--footer-height);
   display: grid;
   // The full width of a phone, but not of a computer.
   grid-template-columns: min(100%, $button-max-width);
@@ -47,7 +47,6 @@ app-quote-card {
     (
       outlined-container-height: 4rem,
       outlined-label-text-size: 1.25rem,
-      outlined-outline-color: var(--mat-sys-primary-fixed),
       outlined-outline-width: 2px,
     )
   );

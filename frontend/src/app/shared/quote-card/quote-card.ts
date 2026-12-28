@@ -11,9 +11,13 @@ import { ShareService } from '../../services/share/share';
   imports: [DatePipe, MatIconButton],
   templateUrl: './quote-card.html',
   styleUrl: './quote-card.scss',
+  host: { '[class.animated]': 'animated()' },
 })
 export class QuoteCard {
   readonly quote = input.required<QuoteResponse>();
+
+  /** Whether a new quote rises into place. Too heavy for a long list. */
+  readonly animated = input(true);
 
   private readonly shareService = inject(ShareService);
 

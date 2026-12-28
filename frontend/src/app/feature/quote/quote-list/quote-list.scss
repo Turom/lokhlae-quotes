@@ -1,0 +1,35 @@
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  // Only gets the focus after a click on "try again".
+  outline: none;
+}
+
+app-quote-card {
+  // The browser skips the quotes that are off screen. Until it has seen one, it assumes this height.
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 10rem;
+  // It also cuts what sticks out of the card, such as the tail of a "j". This leaves room without moving anything.
+  margin: -0.25rem;
+  padding: 0.25rem;
+}
+
+.count {
+  margin: 0;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+// In the middle of the space that is left.
+.spinner {
+  flex: 1;
+  display: grid;
+  place-content: center;
+}
+
+// The browser only notices an element that has a size.
+.next {
+  height: 1px;
+}

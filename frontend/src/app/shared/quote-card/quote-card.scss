@@ -39,18 +39,20 @@ figcaption {
 
 // A new quote rises into place, line after line.
 @media (prefers-reduced-motion: no-preference) {
-  blockquote,
-  .author,
-  .details {
-    animation: rise 500ms ease-out backwards;
-  }
+  :host(.animated) {
+    blockquote,
+    .author,
+    .details {
+      animation: rise 500ms ease-out backwards;
+    }
 
-  .author {
-    animation-delay: 100ms;
-  }
+    .author {
+      animation-delay: 100ms;
+    }
 
-  .details {
-    animation-delay: 200ms;
+    .details {
+      animation-delay: 200ms;
+    }
   }
 
   svg {

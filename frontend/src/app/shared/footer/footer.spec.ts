@@ -38,7 +38,9 @@ describe('Footer', () => {
   });
 
   it('links the home page to the quote on screen', async () => {
-    TestBed.configureTestingModule({ providers: [{ provide: LOCALE_ID, useValue: 'fr' }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: LOCALE_ID, useValue: 'fr' }, provideRouter([])],
+    });
     const fixture = TestBed.createComponent(Footer);
     await fixture.whenStable();
     const link = byTestId('other-language');
@@ -47,5 +49,27 @@ describe('Footer', () => {
     TestBed.inject(QuoteOnScreenService).set(7);
     await fixture.whenStable();
     expect(link?.getAttribute('href')).toBe('/en/quotes/7');
+  });
+
+  it('marks the link to the list only on that page', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'quotes', component: EmptyPage },
+          { path: 'quotes/:quoteId', component: EmptyPage },
+        ]),
+      ],
+    });
+    const fixture = TestBed.createComponent(Footer);
+    const router = TestBed.inject(Router);
+    const link = byTestId('list-link');
+
+    await router.navigateByUrl('/quotes');
+    await fixture.whenStable();
+    expect(link?.getAttribute('aria-current')).toBe('page');
+
+    await router.navigateByUrl('/quotes/6');
+    await fixture.whenStable();
+    expect(link?.getAttribute('aria-current')).toBeNull();
   });
 });

@@ -1,16 +1,29 @@
 @use '../../scss/soft-hover' as *;
 
+:host {
+  position: sticky;
+  bottom: 0;
+  background: var(--mat-sys-surface);
+}
+
 nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  box-sizing: border-box;
+  min-height: var(--footer-height);
+  padding: 0.5rem;
 }
 
 .soft-hover {
   @include soft-hover;
+
+  // The link to the page on screen is underlined.
+  &:has([aria-current='page']) {
+    box-shadow: inset 0 -2px var(--mat-sys-primary);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

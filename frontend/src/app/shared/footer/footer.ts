@@ -1,7 +1,7 @@
 import { Component, computed, inject, LOCALE_ID } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { Router } from '@angular/router';
-import { HOME_URL, quoteUrl } from '../../app.paths';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { HOME_URL, LIST_URL, quoteUrl } from '../../app.paths';
 import { Language } from '../../model/language.model';
 import { QuoteOnScreenService } from '../../services/quote-on-screen/quote-on-screen';
 
@@ -19,7 +19,7 @@ const ENGLISH: Language = {
 
 @Component({
   selector: 'app-footer',
-  imports: [MatButton, MatIconButton],
+  imports: [MatButton, MatIconButton, RouterLink, RouterLinkActive],
   templateUrl: './footer.html',
   styleUrl: './footer.scss',
 })
@@ -27,6 +27,7 @@ export class Footer {
   private readonly router = inject(Router);
   private readonly quoteOnScreen = inject(QuoteOnScreenService).id;
 
+  protected readonly listUrl = LIST_URL;
   protected readonly otherLanguage = inject(LOCALE_ID).startsWith('en') ? FRENCH : ENGLISH;
 
   /**

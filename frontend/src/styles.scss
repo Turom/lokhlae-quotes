@@ -12,6 +12,11 @@ html {
 
   // The thumb, then the track.
   scrollbar-color: var(--mat-sys-primary-fixed) var(--mat-sys-surface);
+
+  // The header and the footer stay on screen. Anything else that sticks to the bottom goes above the footer.
+  --footer-height: 3.5rem;
+  // The browser does not scroll an element that gets the focus behind them. The header is 4rem high at most.
+  scroll-padding-block: 4rem var(--footer-height);
 }
 
 ::selection {

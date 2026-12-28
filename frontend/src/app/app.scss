@@ -13,6 +13,14 @@ $fade-speed: 200ms;
   min-height: 100dvh;
 }
 
+// Stays on screen, so that the link to the home page is always there.
+header {
+  position: sticky;
+  top: 0;
+  // Above the quotes that scroll behind.
+  z-index: 1;
+}
+
 .brand {
   // Pushes the rest of the toolbar to the right.
   margin-inline-end: auto;

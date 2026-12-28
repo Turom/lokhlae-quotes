@@ -2,8 +2,14 @@
   "locale": "fr",
   "translations": {
     "app.name": " Loky No Context ",
+    "list.tabTitle": "Toutes les citations · Loky No Context",
     "home.title": " Citations sans contexte\n",
     "quote.another": "Une autre !",
+    "list.title": " Toutes les citations\n",
+    "list.search": "Rechercher",
+    "list.empty": "Rien !!",
+    "list.count": " Citations affichées : {$INTERPOLATION} ",
+    "loading": "Chargement",
     "quote.title": " Citation sans contexte\n",
     "share.linkCopied": "Lien copié",
     "share.linkNotCopied": "Impossible de copier le lien",
@@ -18,9 +24,9 @@
     "footer.navigation": "Liens du site",
     "footer.websiteLabel": "lokhlae.me (nouvel onglet)",
     "footer.website": " lokhlae.me ",
+    "footer.list": " Liste ",
     "footer.sourceCode": "Code source sur GitHub (nouvel onglet)",
     "quote.share": "Partager",
-    "loading": "Chargement",
     "theme.dark": "Thème sombre"
   }
 }
