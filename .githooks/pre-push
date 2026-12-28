@@ -1,0 +1,3 @@
+#!/bin/sh
+# The same checks as GitHub. To skip them once: git push --no-verify
+exec ./scripts/check.sh

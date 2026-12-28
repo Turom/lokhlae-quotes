@@ -28,6 +28,8 @@ browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──
 | `frontend/src/locale/` | Translations |
 | `.claude/skills/angular-developer/` | The Angular team's official skill. Do not edit it |
 | `.claude/skills/kotlin-backend-jpa-entity-mapping/` | The Kotlin team's official skill. Do not edit it |
+| `.claude/skills/check/` | The `/check` command: runs `scripts/check.sh` and fixes what fails |
+| `.githooks/` | Git hooks: quick checks before a commit, all of them before a push |
 | `bruno/` | Bruno collection to call the API by hand. Update it with every endpoint |
 | `docker/postgres/init/` | Creates the database roles and installs `unaccent`. Runs once, on an empty volume |
 | `.github/workflows/checks.yml` | Checks that GitHub runs on every pull request and every push to `main` |
@@ -44,6 +46,8 @@ From the root:
 | Goal | Command |
 | --- | --- |
 | Create local secrets (once) | `./scripts/generate-secrets.sh` |
+| Turn on the Git hooks (once) | `git config core.hooksPath .githooks` |
+| Run the same checks as GitHub (needs Docker running) | `./scripts/check.sh` |
 | Start PostgreSQL | `docker compose up -d` |
 | Start the full stack on port 8081 | `docker compose --profile app up -d --build --wait` |
 
@@ -69,7 +73,7 @@ From `frontend/` (Node.js 26, see `.nvmrc`):
 | Production build, both languages | `npm run build` |
 | Update `messages.json` from the code | `npm run i18n:extract` |
 
-Before you say a change is done: `./gradlew build` for the backend; lint, `format:check`, test and build for the frontend.
+Before you say a change is done, run `./scripts/check.sh` from the root. When you change `.github/workflows/checks.yml`, change this script too.
 
 ## API contract
 

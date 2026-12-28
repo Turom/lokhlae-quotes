@@ -24,6 +24,12 @@ You need Docker Desktop. Create the local passwords, once:
 ./scripts/generate-secrets.sh
 ```
 
+Then turn on the Git hooks, once. They run the quick checks before a commit, and the same checks as GitHub before a push:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Everything in Docker
 
 ```bash
@@ -79,6 +85,14 @@ cd backend && ./gradlew generateApi
 ```
 
 Commit the generated files with the Kotlin change.
+
+## Check before a push
+
+```bash
+./scripts/check.sh
+```
+
+The hook runs it before each push. In Claude Code, `/check` runs it and fixes what fails.
 
 ## Read more
 

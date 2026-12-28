@@ -1,0 +1,3 @@
+#!/bin/sh
+# Takes a few seconds. To skip it once: git commit --no-verify
+exec ./scripts/check.sh --quick
