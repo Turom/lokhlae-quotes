@@ -33,6 +33,7 @@ browser ──► nginx (Angular files, /api proxy) ──► Spring Boot ──
 | `bruno/` | Bruno collection to call the API by hand. Update it with every endpoint |
 | `docker/postgres/init/` | Creates the database roles and installs `unaccent`. Runs once, on an empty volume |
 | `.github/workflows/checks.yml` | Checks that GitHub runs on every pull request and every push to `main` |
+| `.github/dependabot.yml` | Monthly pull requests to update the GitHub actions, npm and Gradle dependencies |
 | `compose.yaml` | Local PostgreSQL. Profile `app` adds the backend and frontend |
 | `secrets/` | Local passwords, ignored by Git |
 | `docs/` | Explanations of Docker, security and the VPS. Local only, ignored by Git |
@@ -87,6 +88,7 @@ After every change to an endpoint, a DTO or `ErrorCode`, run `./gradlew generate
 
 - `ContractTests` fails when `api/openapi.json` does not match the Kotlin code. GitHub also fails when the Angular services do not match `api/openapi.json`.
 - `@Tag` names the generated service and `operationId` names its method: `Quotes` and `getRandomQuote` give `QuotesService.getRandomQuote()`. Always write both.
+- A new version of springdoc or OpenAPI Generator can change the generated files. On a Dependabot pull request, the `backend` or `contract` job then fails: run `./gradlew generateApi` on its branch.
 - A property that is always sent but can be null needs `@get:Schema(requiredMode = RequiredMode.REQUIRED)`.
 - springdoc is a test dependency. The application itself must not serve its documentation.
 - The version is in the path: `/api/v1`. oasdiff reports breaking changes on GitHub. Before 1.0 they are allowed. From 1.0 on they need a `/api/v2` beside the v1, and `fail-on: ERR` in `checks.yml` refuses them.

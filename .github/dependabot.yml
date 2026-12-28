@@ -1,0 +1,43 @@
+# Once a month, Dependabot opens pull requests to update the dependencies.
+# Small updates of the same kind come together. A major one gets its own pull request, because it can break something.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      frontend:
+        update-types: [minor, patch]
+    ignore:
+      # A major version of Angular is installed with `ng update`, which also adapts the code.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: angular-eslint
+        update-types: ["version-update:semver-major"]
+      # Each version of Angular accepts only some versions of TypeScript.
+      - dependency-name: typescript
+        update-types:
+          ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      backend:
+        update-types: [minor, patch]
