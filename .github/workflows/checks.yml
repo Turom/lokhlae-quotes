@@ -61,6 +61,9 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: gradle
+          # Only the backend job saves the cache. This job needs few libraries, and GitHub keeps
+          # the first cache saved under a name.
+          cache-read-only: true
 
       - name: The Angular services match the contract
         run: |
