@@ -23,9 +23,10 @@
     "error.serverUnreachable": "Impossible de joindre le serveur. Ptet qu'Internet est mort.",
     "error.tooManyRequests": "On se calme ! Attends quelques secondes.",
     "footer.navigation": "Liens du site",
+    "footer.home": "Accueil",
+    "footer.list": "Liste",
     "footer.websiteLabel": "lokhlae.me (nouvel onglet)",
     "footer.website": " lokhlae.me ",
-    "footer.list": " Liste ",
     "footer.sourceCode": "Code source sur GitHub (nouvel onglet)",
     "quote.share": "Partager",
     "theme.dark": "Thème sombre"

@@ -176,7 +176,7 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 - The tab title is only the name of the site, except on the list, where it also contains the `h1`.
 - Mobile first. Check every page at 375 px wide, in light and dark.
 - No width written in a media query. Use `ScreenService`, which follows the breakpoints of Angular's CDK.
-- The header and the footer stay on screen. Anything else that sticks to the bottom goes above the footer, with `bottom: var(--footer-height)`.
+- The footer stays on screen, but not the header. On the list, the search stays too, and the footer has a link to the home page. Anything else that sticks to the bottom goes above the footer, with `bottom: var(--footer-height)`.
 - Colours come from Material's `--mat-sys-*` variables. No fixed colours, which break one of the themes. The purples of the brand are set once, as theme overrides in `src/app/scss/_material.scss`.
 - Change the look of a Material component only with Material's tokens: `mat.theme` and `mat.<component>-overrides` in `src/app/scss/_material.scss` for the whole app, `mat.<component>-overrides` in a component for one place. Never write custom CSS or `!important` on a Material component. To position one, style an element around it.
 - Animate with CSS only, inside `@media (prefers-reduced-motion: no-preference)`. The animations of the whole page are in `src/app/scss/_animations.scss`.

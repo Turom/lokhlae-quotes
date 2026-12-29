@@ -1,14 +1,48 @@
 <footer>
   <nav aria-label="Liens du site" i18n-aria-label="@@footer.navigation">
+    @if (onList()) {
+      <span class="soft-hover">
+        <a
+          matIconButton
+          data-test-id="home-link"
+          [routerLink]="homeUrl"
+          aria-label="Accueil"
+          i18n-aria-label="@@footer.home"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+          </svg>
+        </a>
+      </span>
+    }
     <span class="soft-hover">
       <a
-        matButton
+        matIconButton
+        ariaCurrentWhenActive="page"
+        routerLinkActive
+        data-test-id="list-link"
+        [routerLink]="listUrl"
+        [routerLinkActiveOptions]="{ exact: true }"
+        aria-label="Liste"
+        i18n-aria-label="@@footer.list"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"
+          />
+        </svg>
+      </a>
+    </span>
+    <span class="soft-hover">
+      <a
+        matIconButton
         data-test-id="other-language"
         [href]="otherLanguageUrl()"
         [attr.hreflang]="otherLanguage.code"
         [attr.lang]="otherLanguage.code"
+        [attr.aria-label]="otherLanguage.name"
       >
-        {{ otherLanguage.name }}
+        <span class="language">{{ otherLanguage.code | uppercase }}</span>
       </a>
     </span>
     <span class="soft-hover">
@@ -22,19 +56,6 @@
         i18n="@@footer.website"
       >
         lokhlae.me
-      </a>
-    </span>
-    <span class="soft-hover">
-      <a
-        matButton
-        ariaCurrentWhenActive="page"
-        routerLinkActive
-        data-test-id="list-link"
-        [routerLink]="listUrl"
-        [routerLinkActiveOptions]="{ exact: true }"
-        i18n="@@footer.list"
-      >
-        Liste
       </a>
     </span>
     <span class="soft-hover">

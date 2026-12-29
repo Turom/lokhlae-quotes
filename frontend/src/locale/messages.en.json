@@ -3,6 +3,7 @@
   "translations": {
     "app.name": "Loky No Context",
     "footer.navigation": "Site links",
+    "footer.home": "Home",
     "footer.website": "lokhlae.me",
     "footer.websiteLabel": "lokhlae.me (new tab)",
     "footer.sourceCode": "Source code on GitHub (new tab)",

@@ -11,10 +11,11 @@ nav {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  // On the smallest phones, 20rem wide, the five links of the list fit on one line.
+  gap: 0.5rem 0.25rem;
   box-sizing: border-box;
   min-height: var(--footer-height);
-  padding: 0.5rem;
+  padding-block: 0.5rem;
 }
 
 .soft-hover {
@@ -26,13 +27,22 @@ nav {
   }
 }
 
+// Two letters in the place of an icon, with the height of one.
+.language {
+  display: block;
+  font: var(--mat-sys-label-large);
+  font-weight: var(--mat-sys-label-large-weight-prominent);
+  line-height: 1.5rem;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  svg {
+  svg,
+  .language {
     transition: rotate 300ms ease-out;
   }
 
   @media (hover: hover) {
-    a:hover svg {
+    a:hover :is(svg, .language) {
       rotate: -15deg;
     }
   }

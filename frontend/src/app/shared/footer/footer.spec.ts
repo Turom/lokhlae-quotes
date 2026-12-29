@@ -26,6 +26,8 @@ describe('Footer', () => {
     const link = byTestId('other-language');
 
     expect(link?.getAttribute('hreflang')).toBe('en');
+    // The link only shows two letters. Screen readers read the whole name.
+    expect(link?.getAttribute('aria-label')).toBe('English');
     expect(link?.getAttribute('href')).toBe('/en/quotes/6');
   });
 
@@ -51,7 +53,7 @@ describe('Footer', () => {
     expect(link?.getAttribute('href')).toBe('/en/quotes/7');
   });
 
-  it('marks the link to the list only on that page', async () => {
+  it('marks the link to the list, and links to the home page, only on the list', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
@@ -67,9 +69,11 @@ describe('Footer', () => {
     await router.navigateByUrl('/quotes');
     await fixture.whenStable();
     expect(link?.getAttribute('aria-current')).toBe('page');
+    expect(byTestId('home-link')?.getAttribute('href')).toBe('/');
 
     await router.navigateByUrl('/quotes/6');
     await fixture.whenStable();
     expect(link?.getAttribute('aria-current')).toBeNull();
+    expect(byTestId('home-link')).toBeNull();
   });
 });
