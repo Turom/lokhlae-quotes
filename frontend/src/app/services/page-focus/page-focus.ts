@@ -1,3 +1,4 @@
+import { InputModalityDetector } from '@angular/cdk/a11y';
 import { afterNextRender, DOCUMENT, inject, Injector, Service } from '@angular/core';
 
 /**
@@ -8,6 +9,8 @@ import { afterNextRender, DOCUMENT, inject, Injector, Service } from '@angular/c
 export class PageFocusService {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
+  // Created with the app, so that it knows about the click that opens the second page.
+  private readonly inputModality = inject(InputModalityDetector);
 
   private firstPage = true;
 
@@ -23,7 +26,11 @@ export class PageFocusService {
   /** Also for a page that replaces its content, such as an error. */
   focusPage(): void {
     afterNextRender(
-      () => this.document.querySelector<HTMLElement>('main [data-page-focus]')?.focus(),
+      () =>
+        this.document.querySelector<HTMLElement>('main [data-page-focus]')?.focus({
+          // Without this, Safari also shows the focus after a tap, and the big button stays purple.
+          focusVisible: this.inputModality.mostRecentModality === 'keyboard',
+        }),
       { injector: this.injector },
     );
   }
