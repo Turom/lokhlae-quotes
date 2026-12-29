@@ -60,6 +60,8 @@ From the root:
 | Turn on the Git hooks (once) | `git config core.hooksPath .githooks` |
 | Run the same checks as GitHub (needs Docker running) | `./scripts/check.sh` |
 | Install the latest `main` (on the server only) | `./scripts/deploy.sh` |
+| Save the database outside the server (on the server only, every night) | `./scripts/backup.sh` |
+| Test the latest backup without touching the site (on the server only) | `./scripts/restore.sh --test` |
 | Start PostgreSQL | `docker compose up -d` |
 | Start the full stack on port 8081 | `docker compose --profile app up -d --build --wait` |
 
@@ -118,7 +120,7 @@ The server already runs a test version. Two different moments change the rules.
 - A schema change is always a new Flyway file, and a file that ran on the server is never edited.
 - The server's database is never erased or imported again. Tested backups must exist before that day.
 - A quote keeps its ID forever, because people share `/quotes/<id>` links. A migration never changes an ID, and the ID of a deleted quote is not used again.
-- To move or restore the database, use a PostgreSQL backup, which keeps the IDs.
+- To move or restore the database, use `./scripts/restore.sh --replace`, which keeps the IDs and the previous database.
 
 **Until version 1.0**, the official launch, the API can change freely: see [API contract](#api-contract). No version numbers to raise, no changelog, no tags or releases.
 

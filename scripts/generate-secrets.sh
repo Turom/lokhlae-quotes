@@ -19,10 +19,12 @@ for name in db_superuser_password db_owner_password db_app_password; do
     fi
 done
 
-# You write these ones yourself. Until then the site works, but nobody can log in to the back office.
+# You write these ones yourself. Until then the site works, but without the login or without the backups.
 #   google_client_id, google_client_secret    from the Google console
 #   user_emails                               the Google accounts that may log in, separated by commas
-for name in google_client_id google_client_secret user_emails; do
+#   backup_password                           encrypts the backups: also keep it outside the server
+#   backup_storage_key                        the key of the storage that receives the backups
+for name in google_client_id google_client_secret user_emails backup_password backup_storage_key; do
     if [ -s "secrets/$name" ]; then
         echo "kept    secrets/$name"
     else

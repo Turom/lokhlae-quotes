@@ -5,6 +5,7 @@
 #   SITE_ADDRESS=<the domain, or the IP address>
 #   CERTIFICATE=ip                    only when SITE_ADDRESS is an IP address
 #   IMAGE_TAG=<the commit to run>
+#   RESTIC_REPOSITORY=<where the backups go>   and BACKUP_REGION=<its region>: see the service `backup`
 #
 # This file is complete on purpose, instead of adding to compose.yaml, which publishes PostgreSQL's port.
 # Ports published by Docker bypass the firewall: only Caddy may have a `ports` entry here.
@@ -128,12 +129,41 @@ services:
     mem_limit: 256m
     security_opt: ["no-new-privileges:true"]
 
+  # Not a running service: scripts/backup.sh and scripts/restore.sh start it for each command, thanks to the profile.
+  backup:
+    profiles: ["backup"]
+    image: restic/restic:0.19.1
+    # restic sorts the backups by the name of the machine. Without a fixed one, each run would look like a new machine,
+    # and the old backups would never be deleted.
+    hostname: lokhlae-quotes
+    environment:
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      AWS_DEFAULT_REGION: ${BACKUP_REGION:-}
+      # Encrypts the backups. Without it they cannot be read, so it must also be kept outside the server.
+      RESTIC_PASSWORD_FILE: /run/secrets/backup_password
+      # The key of the storage, in the format of the AWS tools.
+      AWS_SHARED_CREDENTIALS_FILE: /run/secrets/backup_storage_key
+      RESTIC_CACHE_DIR: /tmp
+    secrets:
+      - backup_password
+      - backup_storage_key
+    networks:
+      # It never talks to PostgreSQL: the scripts pass the data from one container to the other.
+      - internet
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
 # `internal` networks have no access to the internet, in either direction.
 networks:
   public:
     # Without IPv6 here, Docker would give the same address to all IPv6 visitors, who would share one rate limit.
     enable_ipv6: true
-  # Only a way out, for the backend: it asks Google who is logging in. Nothing comes in, because no port is published.
+  # Only a way out: the backend asks Google who is logging in, and the backups leave the server.
+  # Nothing comes in, because no port is published.
   internet:
   proxy:
     internal: true
@@ -165,3 +195,7 @@ secrets:
     file: ./secrets/google_client_secret
   user_emails:
     file: ./secrets/user_emails
+  backup_password:
+    file: ./secrets/backup_password
+  backup_storage_key:
+    file: ./secrets/backup_storage_key
