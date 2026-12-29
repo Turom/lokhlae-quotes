@@ -1,5 +1,5 @@
-import { Component, computed, input } from '@angular/core';
-import { IconName, ICONS } from './icons';
+import { Component, input } from '@angular/core';
+import { IconShape } from '../../model/icon-shape.model';
 
 /** An icon with the colour of the text around it. Screen readers skip it: the button or the link has the label. */
 @Component({
@@ -9,7 +9,5 @@ import { IconName, ICONS } from './icons';
   host: { 'aria-hidden': 'true' },
 })
 export class Icon {
-  readonly name = input.required<IconName>();
-
-  protected readonly shape = computed(() => ICONS[this.name()]);
+  readonly icon = input.required<IconShape>();
 }

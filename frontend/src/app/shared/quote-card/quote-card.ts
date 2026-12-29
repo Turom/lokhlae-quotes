@@ -6,6 +6,7 @@ import { quoteUrl } from '../../app.paths';
 import { ShareService } from '../../services/share/share';
 import { Highlight } from '../highlight/highlight';
 import { Icon } from '../icon/icon';
+import { ICONS } from '../icon/icons';
 
 /** One quote with its date and a share button. */
 @Component({
@@ -25,6 +26,8 @@ export class QuoteCard {
   readonly animated = input(true);
 
   private readonly shareService = inject(ShareService);
+
+  protected readonly icons = ICONS;
 
   protected share(): void {
     void this.shareService.share(quoteUrl(this.quote().id));

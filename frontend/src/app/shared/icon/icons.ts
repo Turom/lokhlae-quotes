@@ -1,14 +1,10 @@
-/** The drawing of an icon, as in an SVG file. */
-type IconShape = {
-  viewBox: string;
-  path: string;
-};
+import { IconShape } from '../../model/icon-shape.model';
 
 /** The size of all the Material Icons. */
 const MATERIAL = '0 0 24 24';
 
 /**
- * The icons of the app, shown with `<app-icon name="share" />`. Kept in the code, they need no request.
+ * The icons of the app, shown with `<app-icon [icon]="icons.share" />`. Kept in the code, they need no request.
  * They come from Material Icons (Apache 2.0), except the GitHub mark, from Octicons (MIT).
  */
 export const ICONS = {
@@ -45,5 +41,3 @@ export const ICONS = {
     path: 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',
   },
 } satisfies Record<string, IconShape>;
-
-export type IconName = keyof typeof ICONS;

@@ -6,6 +6,7 @@ import { ADMIN_URL, HOME_URL, LIST_URL, quoteUrl } from '../../app.paths';
 import { Language } from '../../model/language.model';
 import { QuoteOnScreenService } from '../../services/quote-on-screen/quote-on-screen';
 import { Icon } from '../icon/icon';
+import { ICONS } from '../icon/icons';
 
 const FRENCH: Language = {
   code: 'fr',
@@ -29,6 +30,7 @@ export class Footer {
   private readonly router = inject(Router);
   private readonly quoteOnScreen = inject(QuoteOnScreenService).id;
 
+  protected readonly icons = ICONS;
   protected readonly homeUrl = HOME_URL;
   protected readonly listUrl = LIST_URL;
   /** Its guard opens the login with Google when nobody is logged in. */

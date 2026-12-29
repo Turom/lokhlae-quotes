@@ -9,7 +9,7 @@
           aria-label="Accueil"
           i18n-aria-label="@@footer.home"
         >
-          <app-icon name="home" />
+          <app-icon [icon]="icons.home" />
         </a>
       </span>
     }
@@ -24,7 +24,7 @@
         aria-label="Liste"
         i18n-aria-label="@@footer.list"
       >
-        <app-icon name="list" />
+        <app-icon [icon]="icons.list" />
       </a>
     </span>
     <span class="soft-hover">
@@ -37,7 +37,7 @@
         aria-label="Back-office"
         i18n-aria-label="@@footer.admin"
       >
-        <app-icon name="person" />
+        <app-icon [icon]="icons.person" />
       </a>
     </span>
     <span class="soft-hover">
@@ -73,7 +73,7 @@
         aria-label="Code source sur GitHub (nouvel onglet)"
         i18n-aria-label="@@footer.sourceCode"
       >
-        <app-icon name="github" />
+        <app-icon [icon]="icons.github" />
       </a>
     </span>
   </nav>

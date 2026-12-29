@@ -7,5 +7,5 @@
   [attr.aria-pressed]="dark()"
   (click)="toggle()"
 >
-  <app-icon [name]="dark() ? 'lightMode' : 'darkMode'" />
+  <app-icon [icon]="dark() ? icons.lightMode : icons.darkMode" />
 </button>

@@ -3,6 +3,7 @@ import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { AppErrorCode } from '../../model/app-error-code.model';
 import { Icon } from '../icon/icon';
+import { ICONS } from '../icon/icons';
 
 /** One text per code. The build fails when a code of the API has none. */
 const MESSAGES: Record<AppErrorCode, string> = {
@@ -38,6 +39,7 @@ export class ErrorPage {
   /** The visitor wants to try again. */
   readonly retry = output<void>();
 
+  protected readonly icons = ICONS;
   protected readonly canRetry = computed(() => TEMPORARY.includes(this.code()));
   protected readonly message = computed(() => MESSAGES[this.code()]);
 }
