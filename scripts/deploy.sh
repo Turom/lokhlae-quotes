@@ -38,4 +38,13 @@ docker compose up -d --wait \
 docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile \
     || fail "The new version runs, but Caddy refused the new Caddyfile and keeps the previous one."
 
+# Keeps the images of this version and of the previous one, to go back quickly. When the script runs twice for the same
+# commit, we don't know the previous one any more, so nothing is removed.
+if [ "$previous" != "$new" ]; then
+    docker image ls --filter 'reference=ghcr.io/turom/lokhlae-quotes-*' --format '{{.Repository}}:{{.Tag}}' \
+        | grep -v -e ":$new\$" -e ":$previous\$" \
+        | xargs -r docker image rm \
+        || echo "! Some old images could not be removed. The site is not affected." >&2
+fi
+
 echo "✓ Installed: $new"
