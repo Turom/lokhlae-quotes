@@ -2,12 +2,14 @@
 @for (current of [quote()]; track current.id) {
   <figure>
     <!-- The quotes are in French on the English site too. -->
-    <blockquote lang="fr" data-test-id="quote-content">{{ current.content }}</blockquote>
+    <blockquote lang="fr" data-test-id="quote-content">
+      <app-highlight [text]="current.content" [search]="highlight()" />
+    </blockquote>
     <figcaption>
       @if (current.author; as author) {
         <p class="author" data-test-id="quote-author">
           <span aria-hidden="true">—</span>
-          {{ author }}
+          <app-highlight [text]="author" [search]="highlight()" />
         </p>
       }
       <!-- "off": after a click on the big button, screen readers only read the quote and its author. -->

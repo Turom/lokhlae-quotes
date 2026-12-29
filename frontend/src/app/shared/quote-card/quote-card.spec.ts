@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { QuoteResponse } from '../../api';
 import { ShareService } from '../../services/share/share';
-import { byTestId } from '../../testing/by-test-id';
+import { allByTestId, byTestId } from '../../testing/by-test-id';
 import { QuoteCard } from './quote-card';
 
 const SOUP: QuoteResponse = {
@@ -21,9 +21,10 @@ describe('QuoteCard', () => {
     });
   });
 
-  async function show(quote: QuoteResponse): Promise<void> {
+  async function show(quote: QuoteResponse, highlight = ''): Promise<void> {
     const fixture = TestBed.createComponent(QuoteCard);
     fixture.componentRef.setInput('quote', quote);
+    fixture.componentRef.setInput('highlight', highlight);
     await fixture.whenStable();
   }
 
@@ -37,6 +38,21 @@ describe('QuoteCard', () => {
     await show({ ...SOUP, author: null });
 
     expect(byTestId('quote-author')).toBeNull();
+  });
+
+  it('highlights the text in the quote and in its author', async () => {
+    const quote = { ...SOUP, content: 'Une soupe\nde Camille.' };
+    await show(quote, 'camille');
+
+    expect(allByTestId('match').map((match) => match.textContent)).toEqual(['Camille', 'Camille']);
+    // The highlight adds no space and keeps the line breaks.
+    expect(byTestId('quote-content')?.textContent).toBe(quote.content);
+  });
+
+  it('highlights nothing by default', async () => {
+    await show(SOUP);
+
+    expect(allByTestId('match')).toEqual([]);
   });
 
   it('shares the link to the page of the quote', async () => {

@@ -4,17 +4,21 @@ import { MatIconButton } from '@angular/material/button';
 import { QuoteResponse } from '../../api';
 import { quoteUrl } from '../../app.paths';
 import { ShareService } from '../../services/share/share';
+import { Highlight } from '../highlight/highlight';
 
 /** One quote with its date and a share button. */
 @Component({
   selector: 'app-quote-card',
-  imports: [DatePipe, MatIconButton],
+  imports: [DatePipe, Highlight, MatIconButton],
   templateUrl: './quote-card.html',
   styleUrl: './quote-card.scss',
   host: { '[class.animated]': 'animated()' },
 })
 export class QuoteCard {
   readonly quote = input.required<QuoteResponse>();
+
+  /** What to highlight in the quote and its author. */
+  readonly highlight = input('');
 
   /** Whether a new quote rises into place. Too heavy for a long list. */
   readonly animated = input(true);

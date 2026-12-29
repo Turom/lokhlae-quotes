@@ -1,0 +1,7 @@
+@for (part of parts(); track $index) {
+  @if (part.isMatch) {
+    <mark data-test-id="match">{{ part.text }}</mark>
+  } @else {
+    <span>{{ part.text }}</span>
+  }
+}
