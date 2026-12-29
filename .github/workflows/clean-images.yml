@@ -1,0 +1,38 @@
+name: Clean images
+
+# Every push to main publishes two images on ghcr.io, and GitHub never deletes them by itself.
+on:
+  schedule:
+    # Monday at 04:17 UTC. GitHub delays the jobs that start on the hour.
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only show what would be deleted
+        type: boolean
+        default: true
+
+permissions: {}
+
+# Two runs at the same time could count the same images.
+concurrency:
+  group: clean-images
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    permissions:
+      # To delete on ghcr.io, with the token that GitHub creates for this run only.
+      packages: write
+    steps:
+      # An image has parts without a tag. This action knows which ones belong to the images we keep.
+      - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          packages: lokhlae-quotes-backend,lokhlae-quotes-frontend
+          keep-n-tagged: 10
+          delete-untagged: true
+          exclude-tags: main
+          # Leaves alone an image that is still being published.
+          older-than: 1 day
+          # The weekly run has no inputs, so it deletes.
+          dry-run: ${{ inputs.dry-run || false }}

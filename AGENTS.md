@@ -36,6 +36,7 @@ On the server, Caddy stands in front of nginx for HTTPS.
 | `docker/postgres/init/` | Creates the database roles and installs `unaccent`. Runs once, on an empty volume |
 | `docker/caddy/`, `docker/nginx/` | Production only: HTTPS, and the visitor's real address for nginx |
 | `.github/workflows/checks.yml` | Checks that GitHub runs on every pull request and every push to `main`. On `main`, it then publishes the images on ghcr.io |
+| `.github/workflows/clean-images.yml` | Every week, deletes the old images on ghcr.io and keeps the 10 latest |
 | `.github/dependabot.yml` | Monthly pull requests to update the GitHub actions, npm and Gradle dependencies |
 | `compose.yaml` | Local PostgreSQL. Profile `app` adds the backend and frontend |
 | `compose.prod.yaml` | The server: Caddy and the published images. When a service changes in `compose.yaml`, check this file too |
