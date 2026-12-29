@@ -43,3 +43,7 @@ fun problem(
 ): ProblemDetail = ProblemDetail.forStatus(status).withCode(code)
 
 fun ProblemDetail.withCode(code: ErrorCode): ProblemDetail = apply { setProperty("code", code) }
+
+/** Nothing is added when the list is empty: the frontend then shows a general message. */
+fun ProblemDetail.withInvalidFields(fields: List<String>): ProblemDetail =
+    apply { if (fields.isNotEmpty()) setProperty("invalidFields", fields.distinct().sorted()) }

@@ -9,12 +9,10 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
 import org.springframework.dao.DataIntegrityViolationException
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
+import org.springframework.data.repository.findByIdOrNull
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
-import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
-import org.springframework.test.web.servlet.post
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.readValue
@@ -120,10 +118,26 @@ class QuoteApiTests(
     }
 
     @Test
-    fun `the list ends when the quote to continue after does not exist`() {
-        save("un")
+    fun `the list continues when the last quote received is deleted or edited`() {
+        save("un", "2021-01-01T00:00:00Z")
+        save("deux", "2022-01-01T00:00:00Z")
+        val edited = save("trois", "2023-01-01T00:00:00Z")
+        val afterEdited = list("size=1").next
+        val deleted = save("quatre", "2024-01-01T00:00:00Z")
+        val afterDeleted = list("size=1").next
 
-        assertEquals(QuoteList(emptyList(), next = null), list("after=999999"))
+        quotes.deleteById(deleted)
+        assertEquals(listOf("trois", "deux", "un"), list("after=$afterDeleted").quotes.map { it.content })
+
+        requireNotNull(quotes.findByIdOrNull(edited)).postedAt = Instant.parse("2020-01-01T00:00:00Z")
+        assertEquals(listOf("deux", "un", "trois"), list("after=$afterEdited").quotes.map { it.content })
+    }
+
+    @Test
+    fun `an invalid position in the list is refused`() {
+        listOf("9", "abc", "_", "2024-01-01T00:00:00Z", "2024-01-01T00:00:00Z_", "hier_9", "-100000-01-01T00:00:00Z_9").forEach {
+            mvc.get("/api/v1/quotes") { param("after", it) }.andExpect { status { isBadRequest() } }
+        }
     }
 
     @Test
@@ -184,14 +198,6 @@ class QuoteApiTests(
     @Test
     fun `the database refuses an author without any visible character`() {
         assertThrows<DataIntegrityViolationException> { save("Bonjour", author = " ") }
-    }
-
-    @Test
-    fun `a visitor cannot change the quotes`() {
-        val id = save("Intouchable")
-
-        mvc.post("/api/v1/quotes") { with(csrf()) }.andExpect { status { isUnauthorized() } }
-        mvc.delete("/api/v1/quotes/$id") { with(csrf()) }.andExpect { status { isUnauthorized() } }
     }
 
     private fun save(

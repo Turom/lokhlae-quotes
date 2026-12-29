@@ -11,7 +11,6 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.Size
-import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.web.bind.annotation.GetMapping
@@ -20,14 +19,16 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
+const val QUOTES_PATH = "/api/v1/quotes"
+
 /**
- * The public, read-only API.
+ * The public, read-only API. [QuoteAdminController] changes the quotes.
  *
  * The frontend calls it through generated code: the tag names the service, and each operationId names a method.
  * After a change here, run `./gradlew generateApi`.
  */
 @RestController
-@RequestMapping("/api/v1/quotes")
+@RequestMapping(QUOTES_PATH)
 @Tag(name = "Quotes")
 @ApiResponse(responseCode = "200", description = "Success", useReturnTypeSchema = true)
 @ApiResponse(
@@ -41,22 +42,21 @@ import org.springframework.web.bind.annotation.RestController
     ],
 )
 class QuoteController(
-    private val quotes: QuoteRepository,
+    private val quoteService: QuoteService,
 ) {
-    /** Newest first, in parts, for the infinite scroll. */
+    /** Newest first, in parts, for the infinite scroll. `after` is the `next` of the previous part. */
     @Operation(operationId = "listQuotes")
     @GetMapping
     fun list(
         @RequestParam(defaultValue = "") @Size(max = 200) search: String,
-        @RequestParam after: Long?,
+        @RequestParam(defaultValue = "") after: String,
         @RequestParam(defaultValue = "20") @Min(1) @Max(100) size: Int,
     ): QuoteList {
-        // One more than asked, only to know if there is a following part.
-        val found = quotes.findAfter(after, search.trim(), size + 1)
-        val shown = found.take(size)
+        val position = if (after.isEmpty()) null else ListPosition.parse(after) ?: throw invalidPosition()
+        val part = quoteService.list(search, position, size)
         return QuoteList(
-            quotes = shown.map(Quote::toResponse),
-            next = if (found.size > size) shown.last().id else null,
+            quotes = part.quotes.map(Quote::toResponse),
+            next = part.next?.toString(),
         )
     }
 
@@ -65,13 +65,13 @@ class QuoteController(
     @GetMapping("/random")
     fun random(
         @RequestParam except: Long?,
-    ): QuoteResponse = quotes.findRandom(except)?.toResponse() ?: throw notFound()
+    ): QuoteResponse = quoteService.random(except).toResponse()
 
     @Operation(operationId = "getQuote")
     @GetMapping("/{id}")
     fun get(
         @PathVariable id: Long,
-    ): QuoteResponse = quotes.findByIdOrNull(id)?.toResponse() ?: throw notFound()
+    ): QuoteResponse = quoteService.get(id).toResponse()
 
-    private fun notFound(): ApiException = ApiException(HttpStatus.NOT_FOUND, ErrorCode.QUOTE_NOT_FOUND)
+    private fun invalidPosition(): ApiException = ApiException(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_REQUEST)
 }

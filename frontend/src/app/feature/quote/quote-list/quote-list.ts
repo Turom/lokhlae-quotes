@@ -20,8 +20,8 @@ export class QuoteList {
 
   readonly search = input.required<string>();
 
-  /** The ID of the last quote of the previous part. The first part has none. */
-  readonly after = input<number>();
+  /** The `next` of the previous part. The first part has none. */
+  readonly after = input<string>();
 
   protected readonly part = rxResource({
     params: () => ({ after: this.after(), search: this.search() || undefined }),

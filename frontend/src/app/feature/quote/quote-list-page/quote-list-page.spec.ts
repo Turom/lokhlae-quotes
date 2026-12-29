@@ -37,12 +37,15 @@ describe('QuoteListPage', () => {
 
   /** An empty search and the first part are not in the address. */
   function expectRequest(expected: { search?: string; after?: string } = {}): TestRequest {
-    return http.expectOne(
-      ({ url, params }) =>
-        url === '/api/v1/quotes' &&
-        params.get('search') === (expected.search ?? null) &&
-        params.get('after') === (expected.after ?? null),
-    );
+    return http.expectOne(({ urlWithParams }) => {
+      // The generated service encodes the parameters. URL decodes them, as the backend does.
+      const { pathname, searchParams } = new URL(urlWithParams, 'http://localhost');
+      return (
+        pathname === '/api/v1/quotes' &&
+        searchParams.get('search') === (expected.search ?? null) &&
+        searchParams.get('after') === (expected.after ?? null)
+      );
+    });
   }
 
   function shownQuotes(): (string | null)[] {
@@ -68,12 +71,14 @@ describe('QuoteListPage', () => {
   });
 
   it('adds the next quotes after the first ones', async () => {
-    expectRequest().flush({ quotes: [quote(9)], next: 9 });
+    // The date and the ID of the last quote shown.
+    const next = '2020-01-01T00:00:00Z_9';
+    expectRequest().flush({ quotes: [quote(9)], next });
     await harness.fixture.whenStable();
 
     const [nextPart] = await harness.fixture.getDeferBlocks();
     const rendered = nextPart.render(DeferBlockState.Complete);
-    const request = await vi.waitFor(() => expectRequest({ after: '9' }));
+    const request = await vi.waitFor(() => expectRequest({ after: next }));
     request.flush({ quotes: [quote(8)], next: null });
     await rendered;
     await harness.fixture.whenStable();

@@ -1,0 +1,24 @@
+info:
+  name: Back office
+  type: folder
+  seq: 4
+
+request:
+  scripts:
+    - type: before-request
+      code: |-
+        // Bruno keeps the CSRF cookie of earlier answers and would send it instead of the one of these requests: 403.
+        await bru.cookies.jar().deleteCookie('{{baseUrl}}', 'XSRF-TOKEN');
+
+docs: |-
+  These requests need the session of a user:
+
+  1. Log in from a browser, on the address of the chosen environment.
+  2. In the developer tools of the browser, copy the value of the cookie `SESSION`.
+  3. Paste it in Bruno, in the secret variable `session` of the environment.
+  4. Send "Who am I": the answer is 200 when the session works.
+
+  This value opens the back office like a password. Bruno keeps it encrypted on this computer, and never writes it in these files.
+  Without it, the answer is 401.
+
+  The CSRF token can be any text, as long as the cookie and the header contain the same one.

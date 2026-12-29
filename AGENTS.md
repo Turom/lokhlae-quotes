@@ -128,5 +128,5 @@ The server already runs a test version. Two different moments change the rules.
 
 ## The back office
 
-- Its pages are in this app, under `/admin`. It is used mostly on a phone, by two people.
+- Its pages are in this app, under `/admin`. It is used mostly on a phone.
 - Planned: create, edit and delete quotes, then an installable app (PWA).

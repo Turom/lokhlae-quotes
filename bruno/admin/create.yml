@@ -1,0 +1,37 @@
+info:
+  name: Add a quote
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/quotes"
+  headers:
+    - name: Cookie
+      value: "SESSION={{session}}; XSRF-TOKEN=bruno"
+    - name: X-XSRF-TOKEN
+      value: bruno
+  body:
+    type: json
+    data: |-
+      {
+        "content": "Une citation ajoutée avec Bruno",
+        "author": "Bruno",
+        "postedAt": "2024-02-29T13:37:00Z"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) bru.setVar('created', res.body.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.id
+      operator: isNumber
+
+docs: |-
+  `author` and `postedAt` are optional. Without a date, the quote takes the current time.
+  The script keeps the ID in `created`, so that the two next requests only change this quote.

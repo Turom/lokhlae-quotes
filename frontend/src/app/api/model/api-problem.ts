@@ -14,6 +14,7 @@ export interface ApiProblem {
     code: ErrorCode;
     detail?: string | null;
     instance?: string | null;
+    invalidFields?: Array<string> | null;
     status: number;
     title?: string | null;
     type?: string | null;

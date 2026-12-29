@@ -1,0 +1,33 @@
+info:
+  name: Edit the added quote
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v1/quotes/{{created}}"
+  headers:
+    - name: Cookie
+      value: "SESSION={{session}}; XSRF-TOKEN=bruno"
+    - name: X-XSRF-TOKEN
+      value: bruno
+  body:
+    type: json
+    data: |-
+      {
+        "content": "Une citation modifiée avec Bruno",
+        "author": null
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.content
+      operator: eq
+      value: Une citation modifiée avec Bruno
+
+docs: |-
+  Send "Add a quote" first.
+  The text and the author are replaced: without `author`, the quote has none any more. Without `postedAt`, it keeps its date.

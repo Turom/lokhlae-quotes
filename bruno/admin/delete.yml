@@ -1,0 +1,22 @@
+info:
+  name: Delete the added quote
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/v1/quotes/{{created}}"
+  headers:
+    - name: Cookie
+      value: "SESSION={{session}}; XSRF-TOKEN=bruno"
+    - name: X-XSRF-TOKEN
+      value: bruno
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+docs: |-
+  Send "Add a quote" first. A second time, the answer is 404 with QUOTE_NOT_FOUND.

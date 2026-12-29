@@ -13,4 +13,6 @@ data class ApiProblem(
     val detail: String?,
     val instance: URI?,
     val code: ErrorCode,
+    /** With INVALID_REQUEST only: the fields of the JSON body to correct, such as `content`. Missing when none is known. */
+    val invalidFields: List<String>?,
 )

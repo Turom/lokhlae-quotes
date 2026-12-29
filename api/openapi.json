@@ -75,8 +75,8 @@
           "name" : "after",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int64"
+            "type" : "string",
+            "default" : ""
           }
         }, {
           "in" : "query",
@@ -113,6 +113,42 @@
           }
         },
         "tags" : [ "Quotes" ]
+      },
+      "post" : {
+        "operationId" : "createQuote",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "QuotesAdmin" ]
       }
     },
     "/api/v1/quotes/random" : {
@@ -153,6 +189,34 @@
       }
     },
     "/api/v1/quotes/{id}" : {
+      "delete" : {
+        "operationId" : "deleteQuote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "QuotesAdmin" ]
+      },
       "get" : {
         "operationId" : "getQuote",
         "parameters" : [ {
@@ -187,6 +251,51 @@
           }
         },
         "tags" : [ "Quotes" ]
+      },
+      "put" : {
+        "operationId" : "updateQuote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuoteResponse"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "QuotesAdmin" ]
       }
     }
   },
@@ -204,6 +313,12 @@
           "instance" : {
             "type" : [ "string", "null" ],
             "format" : "uri"
+          },
+          "invalidFields" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string"
+            }
           },
           "status" : {
             "type" : "integer",
@@ -227,8 +342,7 @@
         "type" : "object",
         "properties" : {
           "next" : {
-            "type" : [ "integer", "null" ],
-            "format" : "int64"
+            "type" : [ "string", "null" ]
           },
           "quotes" : {
             "type" : "array",
@@ -238,6 +352,26 @@
           }
         },
         "required" : [ "next", "quotes" ]
+      },
+      "QuoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "content" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "postedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "content" ]
       },
       "QuoteResponse" : {
         "type" : "object",

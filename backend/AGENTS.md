@@ -6,7 +6,7 @@ The rules and commands of the whole project are in [../AGENTS.md](../AGENTS.md).
 
 - One package per feature (`quote`, `auth`), not per technical layer. `config` and `error` hold what is shared.
 - REST paths start with `/api/v1`. nginx forwards only `/api` to the backend.
-- Controllers receive and return DTOs, never JPA entities.
+- Controllers receive and return DTOs, never JPA entities. They call a service, never a repository, even to read.
 - Errors use the standard problem format (RFC 9457) plus a `code` from `ErrorCode`. Throw `ApiException`. The frontend translates the code and never shows `title` or `detail`.
 - The login is OpenID Connect with Google, through Spring Security's `oauth2Login`, and a session cookie. `UserService` lets in only the addresses of `secrets/user_emails`, at the login and at every request. The browser never receives a token.
 - Sessions are in PostgreSQL, with Spring Session, for 30 days. They contain Java objects of Spring Security: after a major update of Spring, empty the table `spring_session`, and the users log in again.
@@ -24,16 +24,12 @@ The rules and commands of the whole project are in [../AGENTS.md](../AGENTS.md).
 - A function that returns something declares its type: `fun notFound(): ApiException = …`. A local `val` does not need one when the line makes it clear.
 - Name the arguments when you copy values into a DTO: `content = this.content`.
 - Search with the `searchable()` SQL function and the `search_text` column, which only compare letters and digits, without case or accents (`unaccent` extension). `frontend/src/app/shared/highlight/split-matches.ts` repeats this rule to highlight the results: change both together.
-- Lists continue after the last ID received (`after`), never with page numbers or SQL `offset`.
+- Lists continue after the last quote received (`after`), never with page numbers or SQL `offset`. `after` contains its date and its ID (`ListPosition`), so the list continues even when this quote was deleted.
 - Tests use a real PostgreSQL through Testcontainers, never H2.
 
-## To do with the first endpoints that write
+## Endpoints that write
 
-Write the conventions for create, edit and delete here, once Turom has reviewed the first one.
-
-- An `INVALID_REQUEST` answer lists the invalid fields, so that the form can show them.
-- Refuse the null character in JSON bodies. PostgreSQL fails on it, and `httpFirewall()` only checks the parameters.
-- When the quote used as `after` is deleted, `findAfter` returns nothing, so the list stops without an error. Fix it with the delete endpoint.
+`QuoteAdminController` and `QuoteService` are the first ones. Write the conventions for create, edit and delete here, once Turom has reviewed them.
 
 ## JPA skill
 

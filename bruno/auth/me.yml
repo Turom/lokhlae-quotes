@@ -17,5 +17,5 @@ runtime:
       value: UNAUTHENTICATED
 
 docs: |-
-  Bruno is not logged in, so the answer is 401. With a session it is 200, with the name of the user.
+  This request never sends a session, so the answer is always 401. For the answer with a session, see "Who am I" in the folder Back office.
   To try the login, open {{baseUrl}}/api/v1/auth/login/google in a browser: it leads to the page of Google.

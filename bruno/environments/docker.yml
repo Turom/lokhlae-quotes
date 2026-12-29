@@ -4,3 +4,7 @@ variables:
     value: http://localhost:8081
   - name: current
     value: ""
+  - name: created
+    value: ""
+  - name: session
+    secret: true

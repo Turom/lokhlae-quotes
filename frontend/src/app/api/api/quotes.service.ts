@@ -39,7 +39,7 @@ export interface GetRandomQuoteRequestParams {
 
 export interface ListQuotesRequestParams {
     search?: string;
-    after?: number;
+    after?: string;
     size?: number;
 }
 

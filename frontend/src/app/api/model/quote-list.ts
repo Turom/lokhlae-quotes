@@ -11,7 +11,7 @@ import { QuoteResponse } from './quote-response';
 
 
 export interface QuoteList { 
-    next: number | null;
+    next: string | null;
     quotes: Array<QuoteResponse>;
 }
 

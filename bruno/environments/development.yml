@@ -1,6 +1,11 @@
-name: Development
+name: development
 variables:
   - name: baseUrl
     value: http://localhost:8080
   - name: current
     value: ""
+  - name: created
+    value: ""
+  - secret: true
+    name: session
+    description: ""

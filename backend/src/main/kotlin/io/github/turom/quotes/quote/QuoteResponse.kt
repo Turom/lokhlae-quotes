@@ -14,17 +14,25 @@ data class QuoteResponse(
     val postedAt: Instant,
 )
 
-/** One part of the list. [next] is the ID to send back as `after` to get the following part. It is null at the end. */
+/** One part of the list. [next] is the text to send back as `after` to get the following part. It is null at the end. */
 data class QuoteList(
     val quotes: List<QuoteResponse>,
     @get:Schema(requiredMode = RequiredMode.REQUIRED)
-    val next: Long?,
+    val next: String?,
 )
 
 fun Quote.toResponse(): QuoteResponse =
     QuoteResponse(
-        id = requireNotNull(this.id) { "The quote is not saved yet" },
+        id = this.savedId(),
         content = this.content,
         author = this.author,
         postedAt = this.postedAt,
     )
+
+fun Quote.toListPosition(): ListPosition =
+    ListPosition(
+        postedAt = this.postedAt,
+        id = this.savedId(),
+    )
+
+private fun Quote.savedId(): Long = requireNotNull(this.id) { "The quote is not saved yet" }
