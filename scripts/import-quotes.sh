@@ -5,7 +5,7 @@
 #   ./scripts/import-quotes.sh --replace <file>   erases every quote first, and the IDs start again at 1
 #
 # The file must stay out of Git. It is a list of objects, of which only text, author and postedAt are read.
-# From version 1.0 on, never use --replace on the production database: shared links contain the IDs.
+# Never run it on the server once quotes can be added there: it would erase them. See AGENTS.md.
 set -eu
 
 replace=false
