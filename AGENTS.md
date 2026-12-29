@@ -121,10 +121,12 @@ From 1.0 on:
 - REST paths start with `/api/v1`. nginx forwards only `/api` to the backend.
 - Controllers receive and return DTOs, never JPA entities.
 - Errors use the standard problem format (RFC 9457) plus a `code` from `ErrorCode`. Throw `ApiException`. The frontend translates the code and never shows `title` or `detail`.
-- The login is OpenID Connect with Google, through Spring Security's `oauth2Login`, and a session cookie. `UserService` lets in only the addresses of `secrets/user_emails`, so everyone who is logged in may use the back office. The browser never receives a token.
+- The login is OpenID Connect with Google, through Spring Security's `oauth2Login`, and a session cookie. `UserService` lets in only the addresses of `secrets/user_emails`, at the login and at every request. The browser never receives a token.
+- Sessions are in PostgreSQL, with Spring Session, for 30 days. They contain Java objects of Spring Security: after a major update of Spring, empty the table `spring_session`, and the users log in again.
 - Quotes do not record who added them, and there is no table of users.
 - `LoginTests` tests the login with `mock-oauth2-server` in the role of Google. Never call the real Google in a test.
 - Every endpoint is private by default. To open one, add a rule in `SecurityConfig` and a test for both the allowed and the refused case.
+- `PUBLIC_ENDPOINTS`, at the top of `PublicEndpointsTests`, lists the endpoints open to everyone and the page of the frontend that calls each one. Keep it up to date with the Angular routes. The tests check that none of them reads the session, so that the login never slows down the public pages.
 - The schema lives in Flyway files. Hibernate only validates. Before 1.0 there is a single file, see [Before version 1.0](#before-version-10).
 - The application's database role can read and write rows but not change tables. Tables created by Flyway get these rights automatically.
 - Constructor injection, immutable `val`, no `!!`.
@@ -203,4 +205,3 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 ## Not decided yet
 
 - The back office is planned as pages of this app, under `/admin`, that can be installed on a phone (PWA). It is used mostly on a phone.
-- Sessions are in memory for now. They will move to PostgreSQL with Spring Session, to last several weeks.

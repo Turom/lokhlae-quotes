@@ -35,6 +35,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     // The login with Google.
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-client")
+    // Keeps the sessions in PostgreSQL, so that a restart does not log the users out.
+    implementation("org.springframework.boot:spring-boot-starter-session-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.flywaydb:flyway-database-postgresql")

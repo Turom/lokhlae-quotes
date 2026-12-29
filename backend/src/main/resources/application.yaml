@@ -27,6 +27,13 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  mvc:
+    # Nothing listens to these events, and Spring MVC reads the session in PostgreSQL to fill them. See also WebConfig.
+    publish-request-handled-events: false
+  session:
+    jdbc:
+      # Flyway creates the tables.
+      initialize-schema: never
   security:
     oauth2:
       client:
@@ -59,6 +66,8 @@ server:
         http-only: true
         secure: true
         same-site: lax
+        # A user logs in again after this time. The same as LOGIN_DURATION in SecurityConfig.
+        max-age: 30d
 
 management:
   endpoints:

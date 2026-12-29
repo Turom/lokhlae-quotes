@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import java.nio.file.Path
@@ -47,7 +46,7 @@ class ContractTests(
         // Like every endpoint without a rule, this one needs a login.
         val response =
             mvc
-                .get("/v3/api-docs") { with(user("test")) }
+                .get("/v3/api-docs") { with(backOfficeUser()) }
                 .andExpect { status { isOk() } }
                 .andReturn()
                 .response

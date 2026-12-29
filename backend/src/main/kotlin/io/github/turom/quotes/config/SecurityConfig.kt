@@ -11,6 +11,8 @@ import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
+import org.springframework.security.authorization.AuthorizationDecision
+import org.springframework.security.authorization.AuthorizationManager
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.annotation.web.invoke
@@ -20,13 +22,16 @@ import org.springframework.security.oauth2.client.web.DefaultOAuth2Authorization
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest
+import org.springframework.security.oauth2.core.oidc.user.OidcUser
 import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext
 import org.springframework.security.web.authentication.AuthenticationFailureHandler
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler
 import org.springframework.security.web.firewall.StrictHttpFirewall
 import org.springframework.security.web.savedrequest.NullRequestCache
 import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher
+import java.time.Duration
 
 /**
  * Every request goes through this filter chain before it reaches a controller.
@@ -50,7 +55,8 @@ class SecurityConfig(
                 // Everyone can read the quotes. Changing them is not open, because only GET is listed.
                 authorize(HttpMethod.GET, "/api/v1/quotes/**", permitAll)
                 // Deny by default: a new endpoint stays private until a rule opens it.
-                authorize(anyRequest, authenticated)
+                // Everything that is not listed above is for the users.
+                authorize(anyRequest, usersOnly)
             }
             // The login with Google. The paths start with /api, because nginx forwards nothing else.
             oauth2Login {
@@ -64,7 +70,11 @@ class SecurityConfig(
                 // Ours: inside these braces, `userService` alone is a property of Spring Security.
                 userInfoEndpoint { oidcUserService = this@SecurityConfig.userService }
                 authenticationSuccessHandler =
-                    AuthenticationSuccessHandler { _, response, _ -> response.sendRedirect(BACK_OFFICE_PATH) }
+                    AuthenticationSuccessHandler { request, response, _ ->
+                        // Until here, the session is short: anybody can start a login and never finish it.
+                        request.session.maxInactiveInterval = LOGIN_DURATION.toSeconds().toInt()
+                        response.sendRedirect(BACK_OFFICE_PATH)
+                    }
                 authenticationFailureHandler =
                     AuthenticationFailureHandler { _, response, error ->
                         response.sendRedirect("$LOGIN_ERROR_PATH?code=${loginErrorCode(error)}")
@@ -82,6 +92,13 @@ class SecurityConfig(
         http.csrf { it.spa() }
         return http.build()
     }
+
+    /** Nobody logged in gives 401. Somebody who is no longer in the list gives 403. */
+    private val usersOnly =
+        AuthorizationManager<RequestAuthorizationContext> { authentication, _ ->
+            val user = authentication.get()?.principal as? OidcUser
+            AuthorizationDecision(user != null && userService.isUser(user))
+        }
 
     /** FORBIDDEN when Google knows the person but they may not log in. The page `/login-error` explains it. */
     private fun loginErrorCode(error: AuthenticationException): ErrorCode =
@@ -109,6 +126,8 @@ class SecurityConfig(
         }
 
     private companion object {
+        val LOGIN_DURATION: Duration = Duration.ofDays(30)
+
         const val LOGIN_PATH = "/api/v1/auth/login"
 
         // Pages of the frontend, declared in `app.paths.ts`.

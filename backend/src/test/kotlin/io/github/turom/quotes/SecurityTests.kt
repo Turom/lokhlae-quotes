@@ -36,7 +36,7 @@ class SecurityTests(
     fun `an anonymous visitor does not open a session`() {
         val cookies = send("/api/v1/anything").headers().allValues("Set-Cookie")
 
-        assertTrue(cookies.none { it.startsWith("JSESSIONID") }, "Unexpected session in $cookies")
+        assertTrue(cookies.none { "SESSION" in it }, "Unexpected session in $cookies")
     }
 
     @Test

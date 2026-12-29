@@ -36,7 +36,8 @@ class UserService(
         return user
     }
 
-    private fun isUser(user: OidcUser): Boolean =
+    /** Asked at the login, then at every request: an address removed from the list loses its access at the next restart. */
+    fun isUser(user: OidcUser): Boolean =
         // Without this check, somebody could create an account with the address of a user and never prove it.
         user.emailVerified == true && users.emails.any { it.equals(user.email, ignoreCase = true) }
 }

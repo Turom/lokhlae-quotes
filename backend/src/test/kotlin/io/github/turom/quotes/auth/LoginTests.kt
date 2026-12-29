@@ -8,12 +8,14 @@ import no.nav.security.mock.oauth2.token.DefaultOAuth2TokenCallback
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Import
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import java.net.CookieManager
@@ -25,10 +27,13 @@ import java.net.http.HttpRequest
 import java.net.http.HttpRequest.BodyPublishers.noBody
 import java.net.http.HttpResponse
 import java.net.http.HttpResponse.BodyHandlers
+import java.util.Base64
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 
 /** The whole login over real HTTP, as a browser does it. A local server plays the role of Google. */
 @Import(TestcontainersConfiguration::class)
@@ -36,6 +41,7 @@ import kotlin.test.assertTrue
 @SpringBootTest(webEnvironment = RANDOM_PORT, properties = ["server.servlet.session.cookie.secure=false"])
 class LoginTests(
     @LocalServerPort private val port: Int,
+    @Autowired private val jdbc: JdbcTemplate,
 ) {
     private val cookies = CookieManager()
     private val browser =
@@ -117,11 +123,11 @@ class LoginTests(
     @Test
     fun `the session gets a new ID at the login`() {
         locationOfGoogle()
-        val before = cookie("JSESSIONID").value
+        val before = cookie("SESSION").value
 
         logIn(email = ALLOWED_EMAIL)
 
-        assertNotEquals(before, cookie("JSESSIONID").value)
+        assertNotEquals(before, cookie("SESSION").value)
     }
 
     @Test
@@ -136,13 +142,28 @@ class LoginTests(
     fun `the session cookie cannot be read by JavaScript`() {
         logIn(email = ALLOWED_EMAIL)
 
-        assertTrue(cookie("JSESSIONID").isHttpOnly)
+        assertTrue(cookie("SESSION").isHttpOnly)
+    }
+
+    @Test
+    fun `the login lasts 30 days, in the database`() {
+        logIn(email = ALLOWED_EMAIL)
+
+        assertEquals(30.days.inWholeSeconds, cookie("SESSION").maxAge)
+        assertEquals(30.days.inWholeSeconds, secondsOfSession())
+    }
+
+    @Test
+    fun `a login that is not finished is soon forgotten`() {
+        locationOfGoogle()
+
+        assertEquals(30.minutes.inWholeSeconds, secondsOfSession())
     }
 
     @Test
     fun `logout ends the session`() {
         logIn(email = ALLOWED_EMAIL)
-        val session = cookie("JSESSIONID").value
+        val session = cookie("SESSION").value
         // The first call after the login gives the CSRF token.
         send("/api/v1/auth/me")
         val token = cookie("XSRF-TOKEN").value
@@ -150,7 +171,7 @@ class LoginTests(
         assertEquals(204, send("/api/v1/auth/logout") { POST(noBody()).header("X-XSRF-TOKEN", token) }.statusCode())
 
         // Even somebody who kept a copy of the cookie is out.
-        val copy = request("/api/v1/auth/me") { header("Cookie", "JSESSIONID=$session") }
+        val copy = request("/api/v1/auth/me") { header("Cookie", "SESSION=$session") }
         assertEquals(401, HttpClient.newHttpClient().send(copy, BodyHandlers.ofString()).statusCode())
     }
 
@@ -175,6 +196,12 @@ class LoginTests(
         val person = mapOf("email" to email, "email_verified" to verified, "name" to "Test Person")
         google.enqueueCallback(DefaultOAuth2TokenCallback(issuerId = ISSUER, claims = person))
         return send("/api/v1/auth/login/google").uri().pathAndQuery()
+    }
+
+    /** How long the session of the browser stays in the database without a request. */
+    private fun secondsOfSession(): Long? {
+        val id = Base64.getDecoder().decode(cookie("SESSION").value).decodeToString()
+        return jdbc.queryForObject("select max_inactive_interval from spring_session where session_id = ?", Long::class.java, id)
     }
 
     /** Starts a login, then comes back as if Google had answered with this error. Returns the path of the last page. */
