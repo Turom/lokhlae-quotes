@@ -55,6 +55,7 @@ From the root:
 | Create local secrets (once) | `./scripts/generate-secrets.sh` |
 | Turn on the Git hooks (once) | `git config core.hooksPath .githooks` |
 | Run the same checks as GitHub (needs Docker running) | `./scripts/check.sh` |
+| Install the latest `main` (on the server only) | `./scripts/deploy.sh` |
 | Start PostgreSQL | `docker compose up -d` |
 | Start the full stack on port 8081 | `docker compose --profile app up -d --build --wait` |
 
