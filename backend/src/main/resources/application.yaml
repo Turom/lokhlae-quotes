@@ -27,6 +27,26 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  security:
+    oauth2:
+      client:
+        registration:
+          # Spring knows the addresses of Google.
+          google:
+            client-id: "${google_client_id}"
+            client-secret: "${google_client_secret}"
+            # Only who the person is. No access to their mails or files.
+            scope: openid,profile,email
+            # The Google console must contain exactly this address.
+            redirect-uri: "{baseUrl}/api/v1/auth/callback/{registrationId}"
+        provider:
+          google:
+            # Always asks which account to use. Otherwise somebody refused with the wrong one could not choose another.
+            authorization-uri: "https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account"
+
+# The Google accounts that may use the back office, separated by commas.
+users:
+  emails: "${user_emails}"
 
 server:
   port: 8080

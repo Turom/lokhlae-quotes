@@ -2,9 +2,10 @@ import { UpperCasePipe } from '@angular/common';
 import { Component, computed, inject, LOCALE_ID } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { isActive, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { HOME_URL, LIST_URL, quoteUrl } from '../../app.paths';
+import { ADMIN_URL, HOME_URL, LIST_URL, quoteUrl } from '../../app.paths';
 import { Language } from '../../model/language.model';
 import { QuoteOnScreenService } from '../../services/quote-on-screen/quote-on-screen';
+import { Icon } from '../icon/icon';
 
 const FRENCH: Language = {
   code: 'fr',
@@ -20,7 +21,7 @@ const ENGLISH: Language = {
 
 @Component({
   selector: 'app-footer',
-  imports: [MatButton, MatIconButton, RouterLink, RouterLinkActive, UpperCasePipe],
+  imports: [Icon, MatButton, MatIconButton, RouterLink, RouterLinkActive, UpperCasePipe],
   templateUrl: './footer.html',
   styleUrl: './footer.scss',
 })
@@ -30,6 +31,8 @@ export class Footer {
 
   protected readonly homeUrl = HOME_URL;
   protected readonly listUrl = LIST_URL;
+  /** Its guard opens the login with Google when nobody is logged in. */
+  protected readonly adminUrl = ADMIN_URL;
   /** The only long page: the header, with its link to the home page, is soon far away. */
   protected readonly onList = isActive(LIST_URL, this.router, { paths: 'exact' });
   protected readonly otherLanguage = inject(LOCALE_ID).startsWith('en') ? FRENCH : ENGLISH;

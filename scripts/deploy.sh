@@ -31,6 +31,9 @@ git merge --quiet --ff-only origin/main
 sed -i.bak "s/^IMAGE_TAG=.*/IMAGE_TAG=$new/" .env
 rm .env.bak
 
+# Creates the files that a new version needs in secrets/, and keeps the existing ones.
+./scripts/generate-secrets.sh
+
 docker compose up -d --wait \
     || fail "The new version did not start. See: docker compose logs. To go back, write IMAGE_TAG=$previous in .env, then run: docker compose up -d --wait"
 

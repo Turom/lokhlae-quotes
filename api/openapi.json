@@ -8,6 +8,55 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "operationId" : "logout",
+        "responses" : {
+          "204" : {
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/v1/auth/me" : {
+      "get" : {
+        "operationId" : "getUser",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description" : "Success"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "Auth" ]
+      }
+    },
     "/api/v1/quotes" : {
       "get" : {
         "operationId" : "listQuotes",
@@ -209,6 +258,15 @@
           }
         },
         "required" : [ "author", "content", "id", "postedAt" ]
+      },
+      "UserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ]
       }
     }
   }

@@ -29,6 +29,14 @@
     "error.notFound": "That doesn't exist!",
     "error.internal": "Yeah, well, that went wrong..",
     "error.serverUnreachable": "Could not reach the server. Maybe the Internet is dead.",
-    "error.tooManyRequests": "Slow down! Wait a few seconds."
+    "error.tooManyRequests": "Slow down! Wait a few seconds.",
+    "footer.admin": "Back office",
+    "admin.title": "Back office",
+    "loginError.refused": "Nice try! But this one is family only.",
+    "loginError.failed": "The login did not finish.",
+    "loginError.home": "Back to the quotes",
+    "loginError.otherAccount": "Try another account",
+    "admin.hello": "Hi {$INTERPOLATION}!",
+    "admin.logout": "Log out"
   }
 }

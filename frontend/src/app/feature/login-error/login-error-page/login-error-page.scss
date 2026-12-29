@@ -1,0 +1,21 @@
+@use '../../../scss/button-fill' as *;
+@use '../../../scss/typography' as *;
+
+// Everything in the middle of the page.
+:host {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+p {
+  @include quote-text;
+  margin: 0 0 1rem;
+}
+
+.button-fill {
+  @include big-button-fill;
+}

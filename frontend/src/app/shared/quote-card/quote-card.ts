@@ -5,11 +5,12 @@ import { QuoteResponse } from '../../api';
 import { quoteUrl } from '../../app.paths';
 import { ShareService } from '../../services/share/share';
 import { Highlight } from '../highlight/highlight';
+import { Icon } from '../icon/icon';
 
 /** One quote with its date and a share button. */
 @Component({
   selector: 'app-quote-card',
-  imports: [DatePipe, Highlight, MatIconButton],
+  imports: [DatePipe, Highlight, Icon, MatIconButton],
   templateUrl: './quote-card.html',
   styleUrl: './quote-card.scss',
   host: { '[class.animated]': 'animated()' },

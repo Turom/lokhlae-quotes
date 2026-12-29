@@ -9,14 +9,20 @@ export const routes: Routes = [
   },
   {
     path: PATHS.list,
-    title: $localize`:@@list.tabTitle:Toutes les citations · Loky No Context`,
-    loadComponent: () =>
-      import('./feature/quote/quote-list-page/quote-list-page').then((m) => m.QuoteListPage),
+    loadChildren: () => import('./feature/quote/quote.routes').then((m) => m.quoteRoutes),
   },
   {
-    path: PATHS.quote,
+    path: PATHS.admin,
     title: $localize`:@@app.name:Loky No Context`,
-    loadComponent: () => import('./feature/quote/quote-page/quote-page').then((m) => m.QuotePage),
+    loadChildren: () => import('./feature/admin/admin.routes').then((m) => m.adminRoutes),
+  },
+  {
+    path: PATHS.loginError,
+    title: $localize`:@@app.name:Loky No Context`,
+    loadComponent: () =>
+      import('./feature/login-error/login-error-page/login-error-page').then(
+        (m) => m.LoginErrorPage,
+      ),
   },
   { path: '**', redirectTo: PATHS.home },
 ];

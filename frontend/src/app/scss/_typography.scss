@@ -1,0 +1,10 @@
+// The text styles that several components share. The other texts use Material's.
+
+$quote-font: 'Lora Variable', serif;
+
+// The big text in the middle of a page: a quote, or a message in its place.
+@mixin quote-text {
+  font-family: $quote-font;
+  font-size: clamp(1.5rem, 1rem + 3vw, 2.5rem);
+  line-height: 1.3;
+}

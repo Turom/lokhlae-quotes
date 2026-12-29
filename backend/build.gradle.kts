@@ -33,6 +33,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-security")
+    // The login with Google.
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-client")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.flywaydb:flyway-database-postgresql")
@@ -50,6 +52,8 @@ dependencies {
     // Reads the controllers and describes them in the OpenAPI format. In the tests only,
     // so the application in production has no documentation endpoint to protect.
     testImplementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.1")
+    // Plays the role of Google in the tests.
+    testImplementation("no.nav.security:mock-oauth2-server:8.1.0")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

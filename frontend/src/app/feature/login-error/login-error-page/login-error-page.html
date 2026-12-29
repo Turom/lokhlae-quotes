@@ -1,0 +1,34 @@
+<h1
+  class="cdk-visually-hidden"
+  tabindex="-1"
+  data-page-focus
+  data-test-id="login-error-title"
+  i18n="@@admin.title"
+>
+  Back-office
+</h1>
+
+<p role="alert">
+  @if (refused()) {
+    <span data-test-id="login-refused" i18n="@@loginError.refused">
+      Bien tenté ! Mais c'est réservé à la maison.
+    </span>
+  } @else {
+    <span data-test-id="login-failed" i18n="@@loginError.failed">La connexion n'a pas abouti.</span>
+  }
+</p>
+
+<div class="button-fill" appTapFill>
+  <a matButton="outlined" data-test-id="back-to-quotes" [routerLink]="homeUrl">
+    <span i18n="@@loginError.home">Retour aux citations</span>
+  </a>
+</div>
+
+<!-- Not a routerLink: the backend answers, and sends the browser to Google. -->
+<a matButton data-test-id="login" [href]="loginUrl">
+  @if (refused()) {
+    <span i18n="@@loginError.otherAccount">Essayer avec un autre compte</span>
+  } @else {
+    <span i18n="@@error.retry">Réessayer</span>
+  }
+</a>

@@ -70,9 +70,13 @@ services:
       # Not the superuser password: the backend never needs it.
       - db_owner_password
       - db_app_password
+      - google_client_id
+      - google_client_secret
+      - user_emails
     networks:
       - data
       - web
+      - internet
     depends_on:
       postgres:
         condition: service_healthy
@@ -124,11 +128,13 @@ services:
     mem_limit: 256m
     security_opt: ["no-new-privileges:true"]
 
-# `internal` networks have no access to the internet, in either direction. Only Caddy has one.
+# `internal` networks have no access to the internet, in either direction.
 networks:
   public:
     # Without IPv6 here, Docker would give the same address to all IPv6 visitors, who would share one rate limit.
     enable_ipv6: true
+  # Only a way out, for the backend: it asks Google who is logging in. Nothing comes in, because no port is published.
+  internet:
   proxy:
     internal: true
     ipam:
@@ -153,3 +159,9 @@ secrets:
     file: ./secrets/db_owner_password
   db_app_password:
     file: ./secrets/db_app_password
+  google_client_id:
+    file: ./secrets/google_client_id
+  google_client_secret:
+    file: ./secrets/google_client_secret
+  user_emails:
+    file: ./secrets/user_emails

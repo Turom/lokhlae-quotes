@@ -39,6 +39,9 @@ services:
       # Not the superuser password: the backend never needs it.
       - db_owner_password
       - db_app_password
+      - google_client_id
+      - google_client_secret
+      - user_emails
     networks:
       - data
       - web
@@ -97,3 +100,9 @@ secrets:
     file: ./secrets/db_owner_password
   db_app_password:
     file: ./secrets/db_app_password
+  google_client_id:
+    file: ./secrets/google_client_id
+  google_client_secret:
+    file: ./secrets/google_client_secret
+  user_emails:
+    file: ./secrets/user_emails

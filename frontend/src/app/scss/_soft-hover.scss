@@ -33,6 +33,20 @@
   }
 }
 
+// For the icon of a small button, which turns or grows when the mouse is on the button:
+// `@include icon-hover(rotate, 60deg)`.
+@mixin icon-hover($property, $value, $speed: 300ms) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: #{$property} $speed ease-out;
+
+    @media (hover: hover) {
+      :is(a, button):hover & {
+        #{$property}: $value;
+      }
+    }
+  }
+}
+
 @mixin -colored {
   background-color: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent);
 }

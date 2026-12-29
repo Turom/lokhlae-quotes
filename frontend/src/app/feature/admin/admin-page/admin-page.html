@@ -1,0 +1,20 @@
+<h1
+  class="cdk-visually-hidden"
+  tabindex="-1"
+  data-page-focus
+  data-test-id="admin-title"
+  i18n="@@admin.title"
+>
+  Back-office
+</h1>
+
+@if (errorCode(); as code) {
+  <app-error-page [code]="code" (retry)="tryAgain()" />
+} @else if (user.hasValue()) {
+  <p data-test-id="user-name" i18n="@@admin.hello">Salut {{ user.value().name }} !</p>
+  <button matButton type="button" data-test-id="logout" (click)="logOut()" i18n="@@admin.logout">
+    Se déconnecter
+  </button>
+} @else {
+  <mat-spinner diameter="40" aria-label="Chargement" i18n-aria-label="@@loading" />
+}

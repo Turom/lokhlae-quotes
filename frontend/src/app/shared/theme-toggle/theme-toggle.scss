@@ -4,14 +4,6 @@
   @include soft-hover;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  svg {
-    transition: rotate 400ms ease-out;
-  }
-
-  @media (hover: hover) {
-    button:hover svg {
-      rotate: 60deg;
-    }
-  }
+app-icon {
+  @include icon-hover(rotate, 60deg, 400ms);
 }

@@ -1,0 +1,20 @@
+info:
+  name: Logout without a CSRF token
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/logout"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "403"
+    - expression: res.body.code
+      operator: eq
+      value: FORBIDDEN
+
+docs: |-
+  Another website cannot log a user out: it does not know the CSRF token.

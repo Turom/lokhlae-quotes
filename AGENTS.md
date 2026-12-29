@@ -40,7 +40,7 @@ On the server, Caddy stands in front of nginx for HTTPS.
 | `.github/dependabot.yml` | Monthly pull requests to update the GitHub actions, npm and Gradle dependencies |
 | `compose.yaml` | Local PostgreSQL. Profile `app` adds the backend and frontend |
 | `compose.prod.yaml` | The server: Caddy and the published images. When a service changes in `compose.yaml`, check this file too |
-| `secrets/` | Local passwords, ignored by Git |
+| `secrets/` | Passwords, the Google client and the addresses of the users. Ignored by Git |
 | `docs/` | Explanations of Docker, security and the VPS. Local only, ignored by Git |
 
 Everything is served from one origin. Do not add CORS.
@@ -117,10 +117,13 @@ From 1.0 on:
 
 ## Backend conventions
 
-- One package per feature (`quote`, and `auth` once the login exists), not per technical layer. `config` and `error` hold what is shared.
+- One package per feature (`quote`, `auth`), not per technical layer. `config` and `error` hold what is shared.
 - REST paths start with `/api/v1`. nginx forwards only `/api` to the backend.
 - Controllers receive and return DTOs, never JPA entities.
 - Errors use the standard problem format (RFC 9457) plus a `code` from `ErrorCode`. Throw `ApiException`. The frontend translates the code and never shows `title` or `detail`.
+- The login is OpenID Connect with Google, through Spring Security's `oauth2Login`, and a session cookie. `UserService` lets in only the addresses of `secrets/user_emails`, so everyone who is logged in may use the back office. The browser never receives a token.
+- Quotes do not record who added them, and there is no table of users.
+- `LoginTests` tests the login with `mock-oauth2-server` in the role of Google. Never call the real Google in a test.
 - Every endpoint is private by default. To open one, add a rule in `SecurityConfig` and a test for both the allowed and the refused case.
 - The schema lives in Flyway files. Hibernate only validates. Before 1.0 there is a single file, see [Before version 1.0](#before-version-10).
 - The application's database role can read and write rows but not change tables. Tables created by Flyway get these rights automatically.
@@ -181,6 +184,7 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 - The footer stays on screen, but not the header. On the list, the search stays too, and the footer has a link to the home page. Anything else that sticks to the bottom goes above the footer, with `bottom: var(--footer-height)`.
 - Colours come from Material's `--mat-sys-*` variables. No fixed colours, which break one of the themes. The purples of the brand are set once, as theme overrides in `src/app/scss/_material.scss`.
 - Change the look of a Material component only with Material's tokens: `mat.theme` and `mat.<component>-overrides` in `src/app/scss/_material.scss` for the whole app, `mat.<component>-overrides` in a component for one place. Never write custom CSS or `!important` on a Material component. To position one, style an element around it.
+- No `<svg>` in a template: use `<app-icon name="…" />`. The drawings are in `src/app/shared/icon/icons.ts`, which every page downloads. The icons that only the back office uses go in a separate file in `feature/admin/`, which `shared/icon/` must not import, so that the other pages do not download them.
 - Animate with CSS only, inside `@media (prefers-reduced-motion: no-preference)`. The animations of the whole page are in `src/app/scss/_animations.scss`.
 - No external scripts, styles, fonts or images: the Content-Security-Policy in `nginx.conf` blocks them.
 
@@ -198,5 +202,5 @@ Do not edit the skill's files, because an update overwrites them. `skills-lock.j
 
 ## Not decided yet
 
-- The back office is planned as pages of this app. A native app is still possible.
-- Login is planned with a session cookie.
+- The back office is planned as pages of this app, under `/admin`, that can be installed on a phone (PWA). It is used mostly on a phone.
+- Sessions are in memory for now. They will move to PostgreSQL with Spring Session, to last several weeks.

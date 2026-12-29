@@ -2,6 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { AppErrorCode } from '../../model/app-error-code.model';
+import { Icon } from '../icon/icon';
 
 /** One text per code. The build fails when a code of the API has none. */
 const MESSAGES: Record<AppErrorCode, string> = {
@@ -25,7 +26,7 @@ const TEMPORARY: readonly AppErrorCode[] = [
 /** Replaces the content of a page that cannot be shown. */
 @Component({
   selector: 'app-error-page',
-  imports: [MatButton, MatCard],
+  imports: [Icon, MatButton, MatCard],
   templateUrl: './error-page.html',
   styleUrl: './error-page.scss',
   // Screen readers read it as soon as it appears.

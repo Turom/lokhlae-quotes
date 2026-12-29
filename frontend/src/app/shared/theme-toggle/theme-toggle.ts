@@ -2,10 +2,11 @@ import { Component, computed, ElementRef, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { RevealService } from '../../services/reveal/reveal';
 import { ThemeService } from '../../services/theme/theme';
+import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'app-theme-toggle',
-  imports: [MatIconButton],
+  imports: [Icon, MatIconButton],
   templateUrl: './theme-toggle.html',
   styleUrl: './theme-toggle.scss',
 })

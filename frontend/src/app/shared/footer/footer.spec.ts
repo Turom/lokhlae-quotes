@@ -53,6 +53,12 @@ describe('Footer', () => {
     expect(link?.getAttribute('href')).toBe('/en/quotes/7');
   });
 
+  it('links to the back office from every page', async () => {
+    await openQuote('fr');
+
+    expect(byTestId('admin-link')?.getAttribute('href')).toBe('/admin');
+  });
+
   it('marks the link to the list, and links to the home page, only on the list', async () => {
     TestBed.configureTestingModule({
       providers: [
