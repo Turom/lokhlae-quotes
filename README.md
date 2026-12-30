@@ -46,7 +46,67 @@ I also use this project to work with an AI coding agent the way a team would, wi
 - **Security by default.** Every new API address is private until a rule opens it. The application cannot change the structure of its own database, passwords stay out of the code, and the number of requests per visitor is limited.
 - **Automated delivery.** GitHub checks every change, then builds the version to install. One command updates the server and keeps the previous version, to go back quickly.
 - **Backups that were really restored.** The database is encrypted and saved outside the server every night, and a restore was tested with the real data.
-- **Small on purpose.** Everything runs on a server with 1 processor core and 2 GB of memory. The public pages download nothing that only the back office needs.
+- **Small on purpose.** Everything runs on a server with 1 processor core and 2 GB of memory. The pages of the back office are only downloaded by the people who open them.
+
+## Performance
+
+> Draft of 30 December 2026. The response times come from the live site. The sizes and the Lighthouse scores come from the latest build, on a copy of the server's setup, and will be measured again on the live site after the next update.
+
+**What the browser downloads**
+
+A first visit to the home page downloads 267 kB in total. The other parts are only downloaded when somebody opens them.
+
+```mermaid
+%%{init: {"themeVariables": {"pie1": "#3a8ae6", "pie2": "#5a9eeb", "pie3": "#79b1ef", "pie4": "#97c3f3", "pie5": "#b3d4f7", "pie6": "#cfe4fb", "pie7": "#f47230", "pie8": "#f2a600", "pieSectionTextColor": "#191919", "pieOpacity": "1", "pieStrokeColor": "#ffffff", "pieStrokeWidth": "2px", "pieOuterStrokeWidth": "0px"}}}%%
+pie showData
+    title Download size by part of the site, in kB
+    "Home page: Angular and RxJS" : 99
+    "Home page: fonts" : 82
+    "Home page: Angular's router" : 27
+    "Home page: Angular Material" : 23
+    "Home page: icon, styles, page and quote" : 22
+    "Home page: this project's own code" : 15
+    "Added by the list and its search" : 46
+    "Added by the back office" : 39
+```
+
+| Part | Size | What it is |
+| --- | --- | --- |
+| **Home page** | **267 kB** | Downloaded at the first visit. The browser then keeps the code, the styles and the fonts |
+| &emsp;↳ Angular | 91 kB | The framework that runs the pages |
+| &emsp;↳ Fonts | 82 kB | Lora for the quotes, Roboto for the rest |
+| &emsp;↳ Angular's router | 27 kB | Goes from one page to another without reloading the site |
+| &emsp;↳ Angular Material | 23 kB | Buttons, top bar and loading indicator, with their styles, and tools for accessibility |
+| &emsp;↳ Icon, styles, page and quote | 22 kB | The icon of the browser tab is most of it, with 15 kB |
+| &emsp;↳ This project's own code | 15 kB | The home page, the top bar, the footer, and the code that calls the API |
+| &emsp;↳ RxJS | 8 kB | The library that Angular uses for the answers of the API |
+| **List and search** | **+ 46 kB** | Downloaded when somebody opens the list. Most of it is the form components of Angular Material |
+| **Back office** | **+ 39 kB** | Only for the people who manage the quotes. It also uses the form components of the list |
+
+The sizes are the compressed ones, as they travel on the network. The files mix several libraries, so the share of each one is an estimate, made from the source maps of the build, and rounded.
+
+**How fast the server answers**
+
+Average time before the first byte of the answer, network included. 40 requests of each kind, one after the other, from a home internet connection to the live server (1 processor core, 2 GB of memory).
+
+| Request | Average | 95% of the answers in less than |
+| --- | --- | --- |
+| A page | 14 ms | 17 ms |
+| A random quote | 33 ms | 63 ms |
+| The list, 20 quotes | 36 ms | 63 ms |
+| A search | 30 ms | 48 ms |
+
+**Lighthouse scores**
+
+[Lighthouse](https://developer.chrome.com/docs/lighthouse) is Google's tool to grade web pages, out of 100. Each score is the median of 3 runs. The mobile test simulates a mid-range phone on a slow 4G connection.
+
+| Page | Performance, computer | Performance, phone | Accessibility | Best practices |
+| --- | --- | --- | --- | --- |
+| Home page | 100 | 90 | 100 | 100 |
+| List and search | 100 | 83 | 100 | 100 |
+| Back office, new quote | 100 | 93 | 100 | 100 |
+
+The search engine score is left out, because the site asks search engines not to list it until its official launch.
 
 ## Code structure
 
@@ -68,7 +128,7 @@ browser ──► Caddy (HTTPS) ──► nginx (Angular files, /api proxy) ─�
 
 - Zoneless: the state of the pages is in signals, so Angular updates only what changed
 - Signal Forms for the search and the back office, and `rxResource` to read the API
-- Standalone components, and pages loaded only when they are opened
+- Standalone components. Every page except the home page is loaded only when it is opened
 
 **Backend: a layered architecture**
 
