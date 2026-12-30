@@ -4,7 +4,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import type { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { isActive, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ErrorCode } from '../../api';
-import { ADMIN_URL, HOME_URL, LIST_URL, PATHS, quoteUrl } from '../../app.paths';
+import { ADMIN_URL, HELP_URL, HOME_URL, LIST_URL, PATHS, quoteUrl } from '../../app.paths';
 import { Language } from '../../model/language.model';
 import { routePath } from '../../util/route-path';
 import { CurrentUserService } from '../../services/current-user/current-user';
@@ -44,6 +44,7 @@ export class Footer {
   protected readonly icons = ICONS;
   protected readonly homeUrl = HOME_URL;
   protected readonly listUrl = LIST_URL;
+  protected readonly helpUrl = HELP_URL;
   /** Its guard opens the login with Google when nobody is logged in. */
   protected readonly adminUrl = ADMIN_URL;
   private readonly inBackOffice = isActive(ADMIN_URL, this.router, { paths: 'subset' });

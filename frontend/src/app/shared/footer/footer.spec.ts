@@ -64,6 +64,12 @@ describe('Footer', () => {
     expect(byTestId('admin-link')?.getAttribute('href')).toBe('/admin');
   });
 
+  it('links to the help from every page', async () => {
+    await openQuote('fr');
+
+    expect(byTestId('help-link')?.getAttribute('href')).toBe('/help');
+  });
+
   it('marks the link to the list only on the list', async () => {
     TestBed.configureTestingModule({
       providers: [
@@ -109,14 +115,18 @@ describe('Footer', () => {
       await fixture.whenStable();
     }
 
-    it.each(['/quotes', '/admin', '/admin/quotes', '/admin/quotes/6', '/login-error?code=X'])(
-      'is on %s',
-      async (url) => {
-        await open(url);
+    it.each([
+      '/quotes',
+      '/admin',
+      '/admin/quotes',
+      '/admin/quotes/6',
+      '/login-error?code=X',
+      '/help',
+    ])('is on %s', async (url) => {
+      await open(url);
 
-        expect(byTestId('home-link')?.getAttribute('href')).toBe('/');
-      },
-    );
+      expect(byTestId('home-link')?.getAttribute('href')).toBe('/');
+    });
 
     it.each(['/', '/quotes/6'])('is not on %s', async (url) => {
       await open(url);

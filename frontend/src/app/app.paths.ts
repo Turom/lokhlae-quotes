@@ -10,6 +10,7 @@ export const PATHS = {
   adminList: 'quotes',
   adminQuote: 'quotes/:quoteId',
   loginError: 'login-error',
+  help: 'help',
 };
 
 export const HOME_URL = `/${PATHS.home}`;
@@ -17,6 +18,7 @@ export const LIST_URL = `/${PATHS.list}`;
 export const ADMIN_URL = `/${PATHS.admin}`;
 export const ADMIN_LIST_URL = `${ADMIN_URL}/${PATHS.adminList}`;
 export const LOGIN_ERROR_URL = `/${PATHS.loginError}`;
+export const HELP_URL = `/${PATHS.help}`;
 
 /** Not a page of this app: the backend sends the browser to Google. The contract does not describe it. */
 export const LOGIN_URL = '/api/v1/auth/login/google';

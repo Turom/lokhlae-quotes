@@ -28,5 +28,10 @@ export const routes: Routes = [
         (m) => m.LoginErrorPage,
       ),
   },
+  {
+    path: PATHS.help,
+    title: $localize`:@@help.tabTitle:Aide · Loky No Context`,
+    loadComponent: () => import('./feature/help/help-page/help-page').then((m) => m.HelpPage),
+  },
   { path: '**', redirectTo: PATHS.home },
 ];

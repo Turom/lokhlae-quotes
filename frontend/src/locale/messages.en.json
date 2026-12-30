@@ -60,6 +60,20 @@
     "admin.delete": "Delete",
     "admin.delete.title": "Delete for good?",
     "admin.delete.cancel": "Cancel",
-    "admin.delete.done": "Quote deleted"
+    "admin.delete.done": "Quote deleted",
+    "help.tabTitle": "Help · Loky No Context",
+    "help.title": "Help",
+    "help.contact.title": "Contact",
+    "help.contact.text": "For any question or problem, a Discord contact is available on this site: {$START_LINK}lokhlae.me{$CLOSE_LINK}",
+    "help.legal.title": "Legal notices",
+    "help.legal.publisher": "This is a personal, non-professional site. As French law allows in this case, it does not name its publisher.",
+    "help.legal.host": "Host: OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.",
+    "help.privacy.title": "Privacy",
+    "help.privacy.tracking": "The site has no ads and no visitor statistics, and loads nothing from another site.",
+    "help.privacy.browser": "The browser keeps the chosen theme and a copy of the site's files.",
+    "help.privacy.cookie": "A security cookie contains a random value. It is not used to track visitors, and it disappears at the end of the browser session.",
+    "help.privacy.logs": "The server records the IP address, the time, the pages and searches requested, the page the visitor comes from and the type of browser in a technical log. This information is used to protect the site and to fix problems. The oldest entries are deleted as new ones arrive.",
+    "help.privacy.login": "The login with Google is only for managing the site, and uses another cookie. No account is needed to read the quotes.",
+    "footer.help": "Help"
   }
 }

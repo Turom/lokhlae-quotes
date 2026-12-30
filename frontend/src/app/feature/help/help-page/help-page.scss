@@ -1,0 +1,41 @@
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  box-sizing: border-box;
+  width: 100%;
+  // Short lines are easier to read.
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-bottom: 2rem;
+}
+
+h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-large);
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font: var(--mat-sys-title-large);
+  color: var(--mat-sys-primary);
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+p + p,
+li + li {
+  margin-top: 0.5rem;
+}
+
+ul {
+  padding-inline-start: 1.25rem;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}

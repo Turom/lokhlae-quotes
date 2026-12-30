@@ -1,8 +1,11 @@
+@use '@angular/material' as mat;
 @use '../../scss/soft-hover' as *;
 
 :host {
   display: block;
   background: var(--mat-sys-surface);
+  // The area to tap is wider than the icon. On the smallest phones, the page would move sideways.
+  overflow-x: clip;
 }
 
 nav {
@@ -10,11 +13,17 @@ nav {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  // On the smallest phones, 20rem wide, the six links fit on one line.
-  gap: 0.5rem 0.125rem;
+  gap: 0.5rem 0;
   box-sizing: border-box;
   min-height: var(--footer-height);
   padding-block: 0.5rem;
+
+  // On the smallest phones, 20rem wide, the seven links fit on one line because the only text gives up its space.
+  @include mat.button-overrides(
+    (
+      text-horizontal-padding: clamp(0.25rem, 50vw - 10rem, 0.75rem),
+    )
+  );
 }
 
 .soft-hover {

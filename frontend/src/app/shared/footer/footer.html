@@ -89,5 +89,18 @@
         <app-icon [icon]="icons.github" />
       </a>
     </span>
+    <span class="soft-hover">
+      <a
+        matIconButton
+        ariaCurrentWhenActive="page"
+        routerLinkActive
+        data-test-id="help-link"
+        [routerLink]="helpUrl"
+        aria-label="Aide"
+        i18n-aria-label="@@footer.help"
+      >
+        <app-icon [icon]="icons.help" />
+      </a>
+    </span>
   </nav>
 </footer>
