@@ -94,8 +94,8 @@ jobs:
         with:
           base: previous-openapi.json
           revision: api/openapi.json
-          # Before 1.0 a breaking change is only reported. At 1.0, add this line to refuse it:
-          # fail-on: ERR
+          # Since version 1.0, a breaking change is refused. It needs a /api/v2 beside the v1.
+          fail-on: ERR
           # Do not send the contract to oasdiff.com.
           review: false
           github-token: ""

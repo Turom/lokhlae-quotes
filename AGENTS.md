@@ -104,7 +104,7 @@ After every change to an endpoint, a DTO or `ErrorCode`, run `./gradlew generate
 - A new version of springdoc or OpenAPI Generator can change the generated files. On a Dependabot pull request, the `backend` or `contract` job then fails: run `./gradlew generateApi` on its branch.
 - A property that is always sent but can be null needs `@get:Schema(requiredMode = RequiredMode.REQUIRED)`.
 - springdoc is a test dependency. The application itself must not serve its documentation.
-- The version is in the path: `/api/v1`. oasdiff reports breaking changes on GitHub. Before 1.0 they are allowed. From 1.0 on they need a `/api/v2` beside the v1, and `fail-on: ERR` in `checks.yml` refuses them.
+- The version is in the path: `/api/v1`. Since version 1.0, oasdiff refuses a breaking change on GitHub (`fail-on: ERR` in `checks.yml`): it needs a `/api/v2` beside the v1.
 
 ## The database and version 1.0
 
@@ -119,8 +119,6 @@ Since 30 December 2026, quotes are added from the back office on the server. The
 - To move or restore the database, use `./scripts/restore.sh --replace`, which keeps the IDs and the previous database.
 
 The local database can still be erased: `docker compose --profile app down -v`, then `docker compose up -d`. The made-up quotes come back at the next start of the backend. The real ones need `./scripts/import-quotes.sh --replace <file>`.
-
-**Until version 1.0**, the official launch, the API can change freely: see [API contract](#api-contract). No version numbers to raise, no changelog, no tags or releases.
 
 ## Limits of the server
 

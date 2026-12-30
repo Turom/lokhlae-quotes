@@ -110,8 +110,6 @@ Average time before the first byte of the answer, network included. 80 requests 
 
 (*) This page needs a login, so its scores come from a copy of the site with the same version.
 
-The search engine score is left out, because the site asks search engines not to list it until its official launch.
-
 ## Code structure
 
 - `backend/`: REST API in Kotlin with Spring Boot

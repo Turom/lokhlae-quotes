@@ -25,8 +25,9 @@
 {$SITE_ADDRESS} {
 	import {$CERTIFICATE:domain}
 
-	# Until version 1.0, asks search engines not to list the site. Remove this line at the launch.
-	header X-Robots-Tag "noindex, nofollow"
+	# HSTS: for one year after a visit, the browser only uses HTTPS here. Browsers ignore it for an IP address.
+	# The backend already sends this header for the API. ">" replaces it, so that it is never sent twice.
+	header >Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
 	# Caddy replaces the X-Forwarded-* headers that a visitor sends, so nginx can trust them.
 	reverse_proxy frontend:8080
