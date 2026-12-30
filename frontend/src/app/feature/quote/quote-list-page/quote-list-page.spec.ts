@@ -139,6 +139,8 @@ describe('QuoteListPage', () => {
 
     byTestId('retry')?.click();
     TestBed.tick();
+    // The button that was clicked has disappeared.
+    expect(document.activeElement).toBe(byTestId('quote-list'));
     expectRequest().flush({ quotes: [quote(9)], next: null });
     await harness.fixture.whenStable();
 

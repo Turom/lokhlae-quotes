@@ -8,21 +8,6 @@
   Toutes les citations
 </h1>
 
-<search>
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label i18n="@@list.search">Rechercher</mat-label>
-    <!-- Enter searches at once, and closes the keyboard of a phone, which hides the quotes. -->
-    <input
-      #input
-      matInput
-      type="search"
-      autocomplete="off"
-      enterkeyhint="search"
-      data-test-id="search"
-      [formField]="form.search"
-      (keydown.enter)="input.blur()"
-    />
-  </mat-form-field>
-</search>
+<app-quote-search [(search)]="typed" />
 
 <app-quote-list [search]="search()" />
