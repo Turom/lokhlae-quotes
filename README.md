@@ -1,12 +1,107 @@
 # Lokhlae quotes
 
-A web application that shows random quotes, without context.
+A web application that shows random quotes, without context. It started as an account on Twitter/X with about 500 posts. It is now a complete product: a public website, a protected back office, a database, and the server that runs them.
+
+**Visit the site: [nocontext.lokhlae.me](https://nocontext.lokhlae.me)** (the quotes are in French)
+
+I also use this project to work with an AI coding agent the way a team would, with written rules, automatic checks and a human review of every change. See [How I work with AI](#how-i-work-with-ai).
+
+## In short
+
+| Area | Technologies |
+| --- | --- |
+| **Website** | Angular 22, TypeScript, Angular Material, SCSS |
+| **Server application** | Kotlin, Spring Boot 4, Java 25, REST API |
+| **Database** | PostgreSQL 18, with Flyway to manage its structure |
+| **Login and security** | Sign in with Google (OpenID Connect), Spring Security |
+| **Automated tests** | Vitest, JUnit, Testcontainers |
+| **Hosting** | Docker, Caddy (HTTPS), nginx, a Linux server |
+| **Automation** | GitHub Actions, Dependabot, Git hooks |
+| **AI** | Claude Code, with project guides, skills and an MCP server |
+
+## Features
+
+**For visitors**
+
+- Show a random quote, and another one with a single button, never the same twice in a row
+- Browse all the quotes in a list that loads more while you scroll
+- Search by text or author. Accents, capitals and punctuation don't matter, and the matches are highlighted
+- Share a quote with the phone's own share menu, or copy its link
+- See the quote itself in the link preview, in Discord for example
+- Use the site in French or English, with a dark or light theme
+- Use it on any screen size. It is designed for phones first
+- **Accessibility**: the site is designed for keyboard and screen reader use, and it respects the setting that reduces animations. Automatic checks look for accessibility mistakes in the code of the pages
+
+**For managing the quotes**
+
+- Log in with a Google account. Only the invited addresses get in, and the site never sees a password
+- Stay logged in for 30 days, even when the server restarts
+- *In progress:* add, edit and delete quotes from a phone. The API is written and tested, and the pages are in review
+- *Planned:* install the site on a phone like an app
+
+## Behind the scenes
+
+- **One contract between the two sides.** The description of the API is generated from the Kotlin code, and the Angular code that calls it is generated from that description. An automatic check fails when they no longer match.
+- **Tests in realistic conditions.** More than 140 automated tests. Those of the server application use a real PostgreSQL database, and a stand-in for Google to test the login.
+- **Security by default.** Every new API address is private until a rule opens it. The application cannot change the structure of its own database, passwords stay out of the code, and the number of requests per visitor is limited.
+- **Automated delivery.** GitHub checks every change, then builds the version to install. One command updates the server and keeps the previous version, to go back quickly.
+- **Backups that were really restored.** The database is encrypted and saved outside the server every night, and a restore was tested with the real data.
+- **Small on purpose.** Everything runs on a server with 1 processor core and 2 GB of memory. The public pages download nothing that only the back office needs.
+
+## Code structure
 
 - `backend/`: REST API in Kotlin with Spring Boot
 - `frontend/`: Angular application, in French (default) and English
 - `api/openapi.json`: the contract between the two, generated from the Kotlin code
 - `compose.yaml`: PostgreSQL and the full stack in Docker
 - `compose.prod.yaml`: the same on a server, with HTTPS and the images built by GitHub
+
+## Architecture
+
+This part is more technical.
+
+```
+browser ──► Caddy (HTTPS) ──► nginx (Angular files, /api proxy) ──► Spring Boot ──► PostgreSQL
+```
+
+**Frontend: Angular without zone.js**
+
+- Zoneless: the state of the pages is in signals, so Angular updates only what changed
+- Signal Forms for the search and the back office, and `rxResource` to read the API
+- Standalone components, and pages loaded only when they are opened
+
+**Backend: a layered architecture**
+
+- Controllers receive the requests, services contain the logic and the transactions, and repositories talk to the database. A controller never calls a repository
+- The API exchanges its own objects (DTOs), never the database entities
+- The code is grouped by feature, such as quotes and login, and errors follow a standard format (RFC 9457)
+
+**Docker: each container gets only what it needs**
+
+- On the server, separate private networks: only Caddy can be reached from the internet, and the database only by the backend
+- The backend and nginx don't run as root. All the containers except the database have a read-only file system and lose the Linux privileges they don't need. On the server, none can gain new ones
+- Passwords are given as secret files, only to the containers that use them, and never as environment variables
+- Docker Compose profiles start only what is needed: the database alone for daily work, the full application on demand, and the backup tool only while a backup or a restore runs
+- Every container has a memory limit
+
+## How I work with AI
+
+Claude, the AI model made by Anthropic, writes code in this project. I decide what to build, and I answer for the result.
+
+**My method**
+
+1. **I set the goal and the limits.** I choose the features, the technologies and what to leave out. For example, a search that tolerates typing errors was refused, because it was too much for this site.
+2. **One subject at a time.** The login, the backups or the search each get their own conversation and end in small changes that are easy to review.
+3. **I ask why.** I want the reasons and the alternatives behind a choice of architecture, security or hosting, and I challenge them before I accept it.
+4. **I review everything.** The AI never commits or publishes code. I do it myself, after reading it.
+5. **A correction becomes a rule.** When I correct something that could happen again, it goes in the written guides, so that the next conversation starts with it.
+
+**The harness: what surrounds the AI to keep its work reliable**
+
+- **Written guides**: [one for the whole project](AGENTS.md), [one for the backend](backend/AGENTS.md) and [one for the frontend](frontend/AGENTS.md). They contain the architecture, the conventions and the reasons behind them, and the AI reads only the ones it needs.
+- **Limits**: [the settings](.claude/settings.json) refuse commits, pushes and pull requests by the AI, and access to the folder of passwords.
+- **Expert knowledge**: the official skills of the Angular and Kotlin teams are installed, and the AI can search Angular's current documentation instead of relying on its memory.
+- **The same checks for everyone**: [one command](scripts/check.sh) runs the tests, the code style and the builds. The AI runs it before it says that a change is done, Git runs it before each push, and GitHub runs the same checks again. The AI may not remove a test or weaken a rule to make it pass.
 
 ## Two ways to run it
 
@@ -97,4 +192,4 @@ The hook runs it before each push. In Claude Code, `/check` runs it and fixes wh
 
 ## Read more
 
-- [Guide for AI agents](AGENTS.md), also a good summary of the architecture and conventions
+- [Guide for AI agents](AGENTS.md), also a more in-depth summary of the architecture and conventions
