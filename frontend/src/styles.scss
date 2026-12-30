@@ -13,6 +13,8 @@ html {
 
   // The thumb, then the track.
   scrollbar-color: var(--mat-sys-primary-fixed) var(--mat-sys-surface);
+  // Always keeps the place of the scrollbar, so that the page does not move sideways when it appears.
+  scrollbar-gutter: stable;
 
   // The footer stays on screen. Anything else that sticks to the bottom goes above the footer.
   --footer-height: 3.5rem;
