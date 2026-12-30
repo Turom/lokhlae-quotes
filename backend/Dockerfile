@@ -12,7 +12,7 @@ COPY src/main src/main
 RUN ./gradlew --no-daemon bootJar
 
 # Split the jar in layers: libraries on one side, our code on the other.
-RUN java -Djarmode=tools -jar build/libs/*-SNAPSHOT.jar extract --layers --launcher --destination extracted
+RUN java -Djarmode=tools -jar build/libs/*.jar extract --layers --launcher --destination extracted
 
 # Stage 2: run. Only a Java runtime and the application.
 FROM eclipse-temurin:25-jre-noble
