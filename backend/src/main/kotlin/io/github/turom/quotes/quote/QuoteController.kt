@@ -57,6 +57,7 @@ class QuoteController(
         return QuoteList(
             quotes = part.quotes.map(Quote::toResponse),
             next = part.next?.toString(),
+            total = part.total,
         )
     }
 

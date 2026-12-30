@@ -6,20 +6,22 @@
   data-test-id="quote-list"
   [class.compact]="rowTemplate() !== undefined"
 >
-  @let isEmpty = next() === null && quotes().length === 0;
+  @let isEmpty = quotes().next() === null && quotes().shown().length === 0;
 
   <!-- Visible only when nothing matches. Screen readers read it after each search, and when more quotes arrive. -->
   <p class="count" aria-live="polite" data-test-id="count" [class.cdk-visually-hidden]="!isEmpty">
-    @if (next() !== undefined) {
+    @if (quotes().next() !== undefined) {
       @if (isEmpty) {
         <ng-container i18n="@@list.empty">Rien !!</ng-container>
       } @else {
-        <ng-container i18n="@@list.count">Citations affichées : {{ quotes().length }}</ng-container>
+        <ng-container i18n="@@list.count">
+          Citations affichées : {{ quotes().shown().length }}
+        </ng-container>
       }
     }
   </p>
 
-  @if (quotes().length > 0) {
+  @if (quotes().shown().length > 0) {
     <!-- The role looks useless, but Safari's screen reader ignores a list without bullets. -->
     <!-- Tab goes through every link and button. The up and down arrows are faster: they go from one quote to another. -->
     <ul
@@ -30,7 +32,7 @@
       (keydown.arrowdown)="moveToQuote($event, 1)"
       (keydown.arrowup)="moveToQuote($event, -1)"
     >
-      @for (quote of quotes(); track quote.id) {
+      @for (quote of quotes().shown(); track quote.id) {
         <li #item>
           @if (rowTemplate(); as template) {
             <ng-container
@@ -38,20 +40,20 @@
               [ngTemplateOutletContext]="{ $implicit: quote }"
             />
           } @else {
-            <app-quote-card [animated]="false" [quote]="quote" [highlight]="search()" />
+            <app-quote-card [animated]="false" [quote]="quote" [highlight]="quotes().search()" />
           }
         </li>
       }
     </ul>
   }
 
-  @if (part.isLoading()) {
+  @if (quotes().isLoading()) {
     <div class="spinner">
       <mat-spinner diameter="40" aria-label="Chargement" i18n-aria-label="@@loading" />
     </div>
   } @else if (errorCode(); as code) {
     <app-error-page [code]="code" (retry)="tryAgain()" />
-  } @else if (next()) {
+  } @else if (quotes().next()) {
     <!-- The infinite scroll: #nearEnd appears a little before the end of the list is visible, and the class then asks for the next quotes. -->
     @defer (on viewport({ rootMargin: '600px' })) {
       <div #nearEnd></div>

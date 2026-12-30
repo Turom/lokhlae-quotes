@@ -36,7 +36,7 @@ describe('QuoteManagePage', () => {
   async function show(): Promise<ComponentFixture<QuoteManagePage>> {
     const fixture = TestBed.createComponent(QuoteManagePage);
     TestBed.tick();
-    http.expectOne('/api/v1/quotes').flush({ quotes: [quote(9), quote(8)], next: null });
+    http.expectOne('/api/v1/quotes').flush({ quotes: [quote(9), quote(8)], next: null, total: 57 });
     await fixture.whenStable();
     return fixture;
   }
@@ -105,6 +105,17 @@ describe('QuoteManagePage', () => {
     await vi.waitFor(() => {
       TestBed.tick();
       expect(document.activeElement).toBe(byTestId('quote-list'));
+    });
+  });
+
+  it('counts one quote less after a delete', async () => {
+    const fixture = await show();
+    expect(byTestId('search-label')?.textContent).toContain('57');
+
+    (await deleteFirst(fixture)).flush(null);
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(byTestId('search-label')?.textContent).toContain('56');
     });
   });
 

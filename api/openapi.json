@@ -349,9 +349,13 @@
             "items" : {
               "$ref" : "#/components/schemas/QuoteResponse"
             }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         },
-        "required" : [ "next", "quotes" ]
+        "required" : [ "next", "quotes", "total" ]
       },
       "QuoteRequest" : {
         "type" : "object",

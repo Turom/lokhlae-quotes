@@ -20,6 +20,7 @@
     "list.tabTitle": "All quotes · Loky No Context",
     "list.title": "All quotes",
     "list.search": "Search",
+    "list.searchAmong": " Search among the {$INTERPOLATION} quotes ",
     "list.empty": "Nothing !!",
     "list.count": "Quotes shown: {$INTERPOLATION}",
     "error.retry": "Try again",

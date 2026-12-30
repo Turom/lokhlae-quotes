@@ -1,4 +1,5 @@
-import { Component, model } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, input, model } from '@angular/core';
 import { debounce, form, FormField, maxLength } from '@angular/forms/signals';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -12,13 +13,16 @@ const MAX_LENGTH = 200;
 /** The search field above a list of quotes. */
 @Component({
   selector: 'app-quote-search',
-  imports: [FormField, MatFormField, MatInput, MatLabel],
+  imports: [DecimalPipe, FormField, MatFormField, MatInput, MatLabel],
   templateUrl: './quote-search.html',
   styleUrl: './quote-search.scss',
 })
 export class QuoteSearch {
   /** What the visitor typed, a moment after the last key. */
   readonly search = model('');
+
+  /** How many quotes there are to search. The label shows it as soon as it is known. */
+  readonly total = input<number>();
 
   protected readonly form = form(this.search, (path) => {
     debounce(path, SEARCH_DELAY);

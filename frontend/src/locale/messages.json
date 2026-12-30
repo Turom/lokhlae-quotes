@@ -58,6 +58,7 @@
     "list.empty": "Rien !!",
     "list.count": "Citations affichées : {$INTERPOLATION}",
     "list.label": "Citations",
+    "list.searchAmong": " Rechercher parmi les {$INTERPOLATION} citations ",
     "list.search": "Rechercher",
     "theme.dark": "Thème sombre"
   }

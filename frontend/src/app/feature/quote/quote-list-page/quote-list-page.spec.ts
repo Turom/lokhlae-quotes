@@ -174,6 +174,22 @@ describe('QuoteListPage', () => {
     expect(document.activeElement).toBe(second);
   });
 
+  it('says how many quotes there are, also during a search', async () => {
+    const label = () => byTestId('search-label')?.textContent;
+    expect(label()).not.toMatch(/\d/);
+
+    expectRequest().flush({ quotes: [quote(9)], next: null, total: 57 });
+    await harness.fixture.whenStable();
+    expect(label()).toContain('57');
+
+    await type('chaise');
+    const request = expectRequest({ search: 'chaise' });
+    expect(label()).toContain('57');
+    request.flush({ quotes: [], next: null, total: 58 });
+    await harness.fixture.whenStable();
+    expect(label()).toContain('58');
+  });
+
   it('says when nothing matches', async () => {
     expectRequest().flush({ quotes: [], next: null });
     await harness.fixture.whenStable();

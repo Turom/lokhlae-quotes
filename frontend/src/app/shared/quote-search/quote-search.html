@@ -1,6 +1,15 @@
 <search>
   <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label i18n="@@list.search">Rechercher</mat-label>
+    <mat-label data-test-id="search-label">
+      @let count = total();
+      @if (count && count > 1) {
+        <ng-container i18n="@@list.searchAmong">
+          Rechercher parmi les {{ count | number }} citations
+        </ng-container>
+      } @else {
+        <ng-container i18n="@@list.search">Rechercher</ng-container>
+      }
+    </mat-label>
     <!-- Enter searches at once, and closes the keyboard of a phone, which hides the quotes. -->
     <input
       #input

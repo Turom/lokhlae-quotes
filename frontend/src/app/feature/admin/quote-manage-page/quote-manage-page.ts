@@ -1,9 +1,10 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { QuoteResponse } from '../../../api';
 import { BackOfficeStateService } from '../../../services/back-office-state/back-office-state';
 import { QuoteList } from '../../../shared/quote-list/quote-list';
+import { QuoteListResource } from '../../../shared/quote-list/quote-list-resource';
 import { QuoteSearch } from '../../../shared/quote-search/quote-search';
 import { AdminNav } from '../admin-nav/admin-nav';
 import { DeleteQuoteDialog, QUOTE_TO_DELETE_ID } from '../delete-quote-dialog/delete-quote-dialog';
@@ -26,8 +27,7 @@ export class QuoteManagePage {
   /** A space at the end does not start another search. */
   protected readonly search = computed(() => this.typed().trim());
 
-  /** Hidden without loading the list again, which would return to its start. */
-  protected readonly deletedIds = signal<ReadonlySet<number>>(new Set());
+  protected readonly quotes = new QuoteListResource(this.search);
 
   protected askToDelete(quote: QuoteResponse): void {
     this.dialog
@@ -47,7 +47,7 @@ export class QuoteManagePage {
   private removeFromList(quote: QuoteResponse): void {
     // The button that was clicked disappears. The user stays at the same place in the list.
     this.list().focusBeside(quote);
-    this.deletedIds.update((ids) => new Set(ids).add(quote.id));
+    this.quotes.remove(quote);
     this.snackBar.open($localize`:@@admin.delete.done:Citation supprimée`);
   }
 }

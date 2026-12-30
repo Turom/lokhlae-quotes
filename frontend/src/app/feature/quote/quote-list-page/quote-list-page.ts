@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { QuoteList } from '../../../shared/quote-list/quote-list';
+import { QuoteListResource } from '../../../shared/quote-list/quote-list-resource';
 import { QuoteSearch } from '../../../shared/quote-search/quote-search';
 
 /** All the quotes, newest first, with a search in their text and their author. */
@@ -13,5 +14,7 @@ export class QuoteListPage {
   protected readonly typed = signal('');
 
   /** A space at the end does not start another search. */
-  protected readonly search = computed(() => this.typed().trim());
+  private readonly search = computed(() => this.typed().trim());
+
+  protected readonly quotes = new QuoteListResource(this.search);
 }

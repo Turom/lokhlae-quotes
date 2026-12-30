@@ -12,7 +12,7 @@ import java.time.Instant
  * Reads and changes the quotes. The controllers use it, never the repository.
  *
  * Each function that changes something is one transaction: everything in it is saved, or nothing.
- * The others only send one query, so they need none.
+ * The others only read, so they need none.
  */
 @Service
 class QuoteService(
@@ -30,6 +30,7 @@ class QuoteService(
         return QuotePart(
             quotes = shown,
             next = if (found.size > size) shown.last().toListPosition() else null,
+            total = quotes.count(),
         )
     }
 
@@ -68,8 +69,9 @@ class QuoteService(
     private fun quoteNotFound(): ApiException = ApiException(HttpStatus.NOT_FOUND, ErrorCode.QUOTE_NOT_FOUND)
 }
 
-/** One part of the list. [next] is where the following part starts, or null at the end. */
+/** One part of the list. [next] is where the following part starts, or null at the end. [total] counts all the quotes. */
 data class QuotePart(
     val quotes: List<Quote>,
     val next: ListPosition?,
+    val total: Long,
 )

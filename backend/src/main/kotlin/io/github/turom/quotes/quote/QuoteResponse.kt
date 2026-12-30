@@ -14,11 +14,15 @@ data class QuoteResponse(
     val postedAt: Instant,
 )
 
-/** One part of the list. [next] is the text to send back as `after` to get the following part. It is null at the end. */
+/**
+ * One part of the list. [next] is the text to send back as `after` to get the following part. It is null at the end.
+ * [total] counts all the quotes of the site, not only the ones that match the search.
+ */
 data class QuoteList(
     val quotes: List<QuoteResponse>,
     @get:Schema(requiredMode = RequiredMode.REQUIRED)
     val next: String?,
+    val total: Long,
 )
 
 fun Quote.toResponse(): QuoteResponse =

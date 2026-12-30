@@ -8,6 +8,6 @@
   Toutes les citations
 </h1>
 
-<app-quote-search [(search)]="typed" />
+<app-quote-search [(search)]="typed" [total]="quotes.total()" />
 
-<app-quote-list [search]="search()" />
+<app-quote-list [quotes]="quotes" />

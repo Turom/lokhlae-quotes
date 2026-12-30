@@ -134,6 +134,16 @@ class QuoteApiTests(
     }
 
     @Test
+    fun `the list counts all the quotes, whatever the part or the search`() {
+        listOf("un", "deux", "trois").forEach { save(it) }
+        val next = list("size=2").next
+
+        listOf("size=2", "size=2&after=$next", "search=deux", "search=introuvable").forEach {
+            assertEquals(3, list(it).total, it)
+        }
+    }
+
+    @Test
     fun `an invalid position in the list is refused`() {
         listOf("9", "abc", "_", "2024-01-01T00:00:00Z", "2024-01-01T00:00:00Z_", "hier_9", "-100000-01-01T00:00:00Z_9").forEach {
             mvc.get("/api/v1/quotes") { param("after", it) }.andExpect { status { isBadRequest() } }

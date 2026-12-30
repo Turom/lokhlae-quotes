@@ -8,12 +8,12 @@
   Gérer les citations
 </h1>
 
-<app-quote-search [(search)]="typed" />
+<app-quote-search [(search)]="typed" [total]="quotes.total()" />
 
 <!-- Before the list, or the keyboard would only reach it after all the quotes. The styles put it at the bottom. -->
 <app-admin-nav />
 
-<app-quote-list [search]="search()" [deletedIds]="deletedIds()" [rowTemplate]="rowTemplate" />
+<app-quote-list [quotes]="quotes" [rowTemplate]="rowTemplate" />
 
 <ng-template #rowTemplate let-quote>
   <app-quote-row [quote]="quote" [highlight]="search()" (delete)="askToDelete(quote)" />
