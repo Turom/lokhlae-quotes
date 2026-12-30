@@ -30,6 +30,7 @@ I also use this project to work with an AI coding agent the way a team would, wi
 - See the quote itself in the link preview, in Discord for example
 - Use the site in French or English, with a dark or light theme
 - Use it on any screen size. It is designed for phones first
+- Install it on a phone, where it opens like an app (PWA)
 - **Accessibility**: the site is designed for keyboard and screen reader use, and it respects the setting that reduces animations. Automatic checks look for accessibility mistakes in the code of the pages
 
 **For managing the quotes**
@@ -37,7 +38,6 @@ I also use this project to work with an AI coding agent the way a team would, wi
 - Log in with a Google account. Only the invited addresses get in, and the site never sees a password
 - Stay logged in for 30 days, even when the server restarts
 - Add, edit and delete quotes, from a phone or a computer
-- *Planned:* install the site on a phone like an app
 
 ## Behind the scenes
 
@@ -54,14 +54,15 @@ Measured on the live site on 30 December 2026.
 
 **What the browser downloads**
 
-A first visit to the home page downloads 268 kB in total. The other parts are only downloaded when somebody opens them.
+A first visit to the home page downloads 301 kB in total. The other parts are only downloaded when somebody opens them.
 
 ```mermaid
-%%{init: {"themeVariables": {"pie1": "#3a8ae6", "pie2": "#5a9eeb", "pie3": "#79b1ef", "pie4": "#97c3f3", "pie5": "#b3d4f7", "pie6": "#cfe4fb", "pie7": "#f47230", "pie8": "#f2a600", "pieSectionTextColor": "#191919", "pieOpacity": "1", "pieStrokeColor": "#ffffff", "pieStrokeWidth": "2px", "pieOuterStrokeWidth": "0px"}}}%%
+%%{init: {"themeVariables": {"pie1": "#3a8ae6", "pie2": "#569be9", "pie3": "#70acee", "pie4": "#8abcf1", "pie5": "#a4cbf5", "pie6": "#bcd9f8", "pie7": "#d3e6fb", "pie8": "#f47230", "pie9": "#f2a600", "pieSectionTextColor": "#191919", "pieOpacity": "1", "pieStrokeColor": "#ffffff", "pieStrokeWidth": "2px", "pieOuterStrokeWidth": "0px"}}}%%
 pie showData
     title Download size by part of the site, in kB
     "Home page: Angular and RxJS" : 100
     "Home page: fonts" : 82
+    "Home page: installable app" : 32
     "Home page: Angular's router" : 27
     "Home page: Angular Material" : 23
     "Home page: icon, styles, page and quote" : 21
@@ -72,9 +73,10 @@ pie showData
 
 | Part | Size | What it is |
 | --- | --- | --- |
-| **Home page** | **268 kB** | Downloaded at the first visit. The browser then keeps the code, the styles and the fonts |
+| **Home page** | **301 kB** | Downloaded at the first visit. The browser then keeps the code, the styles and the fonts |
 | &emsp;↳ Angular | 92 kB | The framework that runs the pages |
 | &emsp;↳ Fonts | 82 kB | Lora for the quotes, Roboto for the rest |
+| &emsp;↳ Installable app | 32 kB | Angular's service worker, which keeps the files of the site on the device, and the icon of the app. Most of it is downloaded after the first quote is shown |
 | &emsp;↳ Angular's router | 27 kB | Goes from one page to another without reloading the site |
 | &emsp;↳ Angular Material | 23 kB | Buttons, top bar and loading indicator, with their styles, and tools for accessibility |
 | &emsp;↳ Icon, styles, page and quote | 21 kB | The icon of the browser tab is most of it, with 15 kB |
@@ -87,24 +89,24 @@ The sizes are the compressed ones, as they travel on the network. The files mix 
 
 **How fast the server answers**
 
-Average time before the first byte of the answer, network included. 40 requests of each kind, one after the other, from a home internet connection to the live server (1 processor core, 2 GB of memory). A first series, a few minutes after an update of the site, was slower: 57 ms on average for the list.
+Average time before the first byte of the answer, network included. 80 requests of each kind, one after the other, from a home internet connection to the live server (1 processor core, 2 GB of memory).
 
 | Request | Average | 95% of the answers in less than |
 | --- | --- | --- |
 | A page | 14 ms | 17 ms |
-| A random quote | 30 ms | 43 ms |
-| The list, 20 quotes | 38 ms | 72 ms |
-| A search | 28 ms | 41 ms |
+| A random quote | 32 ms | 52 ms |
+| The list, 20 quotes | 39 ms | 72 ms |
+| A search | 38 ms | 84 ms |
 
 **Lighthouse scores**
 
-[Lighthouse](https://developer.chrome.com/docs/lighthouse) is Google's tool to grade web pages, out of 100. Each score is the median of 3 runs. The mobile test simulates a mid-range phone on a slow 4G connection.
+[Lighthouse](https://developer.chrome.com/docs/lighthouse) is Google's tool to grade web pages, out of 100. Each score is the median of several runs: 3 for a computer and 8 for a phone, where the scores vary more. The mobile test simulates a mid-range phone on a slow 4G connection.
 
 | Page | Performance, computer | Performance, phone | Accessibility | Best practices |
 | --- | --- | --- | --- | --- |
-| Home page | 100 | 89 | 100 | 100 |
-| List and search | 92 | 81 | 100 | 100 |
-| Back office, new quote (*) | 100 | 91 | 100 | 100 |
+| Home page | 100 | 87 | 100 | 100 |
+| List and search | 97 | 79 | 100 | 100 |
+| Back office, new quote (*) | 100 | 89 | 100 | 100 |
 
 (*) This page needs a login, so its scores come from a copy of the site with the same version.
 

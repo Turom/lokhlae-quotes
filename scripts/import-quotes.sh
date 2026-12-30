@@ -1,11 +1,11 @@
 #!/bin/sh
-# Loads the real quotes from a JSON file into the PostgreSQL container.
+# Loads the real quotes from a JSON file into the local PostgreSQL container.
 #
 #   ./scripts/import-quotes.sh <file>             refuses if the table already has quotes
 #   ./scripts/import-quotes.sh --replace <file>   erases every quote first, and the IDs start again at 1
 #
 # The file must stay out of Git. It is a list of objects, of which only text, author and postedAt are read.
-# Never run it on the server once quotes can be added there: it would erase them. See AGENTS.md.
+# It refuses the server, whose quotes exist nowhere else. To move or restore that database, see restore.sh.
 set -eu
 
 replace=false
@@ -28,6 +28,13 @@ if [ -z "$rows" ]; then
 fi
 
 cd "$(dirname "$0")/.."
+
+# The name at the top of compose.yaml. compose.prod.yaml has another one, also when the Mac controls the server's Docker.
+project=$(docker compose config --format json | jq -r .name)
+if [ "$project" != "lokhlae-quotes" ]; then
+    echo "Refused: this is not the local database, but the one of $project." >&2
+    exit 1
+fi
 
 # quotes_owner owns the table, which `truncate` needs. No password: PostgreSQL trusts connections
 # made from inside its own container.

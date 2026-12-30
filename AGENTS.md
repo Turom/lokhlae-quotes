@@ -108,19 +108,17 @@ After every change to an endpoint, a DTO or `ErrorCode`, run `./gradlew generate
 
 ## The database and version 1.0
 
-The server already runs a test version. Two different moments change the rules.
+Since 30 December 2026, quotes are added from the back office on the server. They exist nowhere else.
 
-**Until adding quotes from the back office is deployed on the server**, the database can be erased:
-
-- One schema file, `V1__create_schema.sql`. Edit it directly and never add a `V2`.
-- After editing it, or the scripts in `docker/postgres/init/`, erase the local database, which Flyway would otherwise refuse: `docker compose --profile app down -v`, then `docker compose up -d`. The made-up quotes come back by themselves. The real ones need `./scripts/import-quotes.sh --replace <file>`.
-
-**From that day on**, the server has quotes that exist nowhere else:
-
-- A schema change is always a new Flyway file, and a file that ran on the server is never edited.
-- The server's database is never erased or imported again. Tested backups must exist before that day.
+- `V1__create_schema.sql` is the complete starting schema of version 1.0. **Never edit it, not even a comment**: Flyway compares the file with the one that ran, and the backend would refuse to start. Its first comment predates this rule.
+- A schema change is always a new Flyway file, `V2__….sql` and so on. A file that ran on the server is never edited either.
+- A migration also works with the previous version of the code, so that going back stays possible. Add a column or a table first, and remove the old one in a later version.
+- The server's database is never erased or imported again. `./scripts/import-quotes.sh` is for the local database only and refuses the server.
+- The scripts in `docker/postgres/init/` only run on an empty volume, so a change there does not reach the server's database.
 - A quote keeps its ID forever, because people share `/quotes/<id>` links. A migration never changes an ID, and the ID of a deleted quote is not used again.
 - To move or restore the database, use `./scripts/restore.sh --replace`, which keeps the IDs and the previous database.
+
+The local database can still be erased: `docker compose --profile app down -v`, then `docker compose up -d`. The made-up quotes come back at the next start of the backend. The real ones need `./scripts/import-quotes.sh --replace <file>`.
 
 **Until version 1.0**, the official launch, the API can change freely: see [API contract](#api-contract). No version numbers to raise, no changelog, no tags or releases.
 
