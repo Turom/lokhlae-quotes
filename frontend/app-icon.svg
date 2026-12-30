@@ -1,0 +1,10 @@
+<!-- The source of the PNG files in public/icons/, which are exported from it. The moon of the favicon, on the purple of the brand.
+     It stays inside the circle that Android can cut. iOS and Android round the corners themselves. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <path fill="#7c3aed" d="M0 0h512v512H0z" />
+  <path
+    fill="#fff"
+    transform="translate(256 256) scale(0.78) translate(-256 -255)"
+    d="M275 42A214 214 0 1 1 50 345A187 187 0 0 0 275 42z"
+  />
+</svg>

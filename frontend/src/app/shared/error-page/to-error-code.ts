@@ -10,8 +10,8 @@ export function toErrorCode(error: unknown): AppErrorCode | undefined {
     return undefined;
   }
   if (error instanceof HttpErrorResponse) {
-    // Angular's status for a request without an answer.
-    if (error.status === 0) {
+    // Angular's status for a request without an answer. With the service worker, which answers instead, it is 504.
+    if (error.status === 0 || error.status === 504) {
       return 'SERVER_UNREACHABLE';
     }
     // From the limit in nginx.conf, which does not send a code.

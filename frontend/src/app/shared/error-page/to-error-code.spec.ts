@@ -12,8 +12,8 @@ describe('toErrorCode', () => {
     expect(toErrorCode(error)).toBe('QUOTE_NOT_FOUND');
   });
 
-  it('says when the server did not answer', () => {
-    expect(toErrorCode(new HttpErrorResponse({ status: 0 }))).toBe('SERVER_UNREACHABLE');
+  it.each([0, 504])('says when the server did not answer, with the status %i', (status) => {
+    expect(toErrorCode(new HttpErrorResponse({ status }))).toBe('SERVER_UNREACHABLE');
   });
 
   it('says when nginx refused because of too many requests', () => {

@@ -131,4 +131,4 @@ The server already runs a test version. Two different moments change the rules.
 ## The back office
 
 - Its pages are in this app, under `/admin`. It is used mostly on a phone.
-- Planned: create, edit and delete quotes, then an installable app (PWA).
+- The site can be installed on a phone (PWA), with the back office in it: see [frontend/AGENTS.md](frontend/AGENTS.md).

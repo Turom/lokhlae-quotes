@@ -53,6 +53,7 @@
               ],
               "outputHashing": "all",
               "localize": true,
+              "serviceWorker": "ngsw-config.json",
               "optimization": {
                 "scripts": true,
                 "styles": {

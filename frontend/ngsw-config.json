@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "navigationRequestStrategy": "freshness",
+  "navigationUrls": ["/**", "!/**/*.*", "!/api/**", "!/en", "!/en/**"],
+  "assetGroups": [
+    {
+      "name": "home",
+      "installMode": "prefetch",
+      "resources": {
+        "files": [
+          "/index.html",
+          "/theme.js",
+          "/main-*.js",
+          "/polyfills-*.js",
+          "/styles-*.css",
+          "/media/lora-latin-wght-normal-*.woff2",
+          "/media/roboto-latin-wght-normal-*.woff2"
+        ]
+      }
+    },
+    {
+      "name": "on-demand",
+      "installMode": "lazy",
+      "resources": {
+        "files": ["/chunk-*.js", "/media/*.woff2", "/favicon.ico"]
+      }
+    }
+  ]
+}

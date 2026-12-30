@@ -47,6 +47,12 @@ The skill also covers Tailwind CSS, reactive forms, `httpResource` and component
 - Change the look of a Material component only with Material's tokens: `mat.theme` and `mat.<component>-overrides` in `src/app/scss/_material.scss` for the whole app, `mat.<component>-overrides` in a component for one place. Never write custom CSS or `!important` on a Material component. To position one, style an element around it.
 - No `<svg>` in a template: use `<app-icon [icon]="icons.share" />`, with `protected readonly icons = ICONS;` in the component. The drawings are in `src/app/shared/icon/icons.ts`, which every page downloads. The icons that only the back office uses go in a separate file in `feature/admin/`. `shared/icon/` must not import this file, so that the other pages do not download it.
 - Animate with CSS only, inside `@media (prefers-reduced-motion: no-preference)`. The animations of the whole page are in `src/app/scss/_animations.scss`.
+- The site can be installed on a phone. Only the production build has the service worker: test it with the full stack, not with `ng serve`. In `ngsw-config.json`:
+  - Only the files of the home page are downloaded in advance. The rest is kept once a page needs it, so a visitor never downloads the back office. A new file of the home page that is not a `chunk-*.js` goes in the group `home`.
+  - The pages come from the server first (`freshness`), and from the device only without a connection. With the default strategy, a page could open with an old list of files that the server no longer has.
+  - No answer of the API is ever kept: do not add `dataGroups`.
+  - The French worker also sees the addresses of the backend (`/api/`) and of the English site (`/en/`), and must not answer them: see `navigationUrls`.
+- The icons of the installed app, in `public/icons/`, are exported from `app-icon.svg`.
 - No external scripts, styles, fonts or images: the Content-Security-Policy in `nginx.conf` blocks them.
 
 ### Languages
