@@ -1,0 +1,26 @@
+<a data-test-id="edit-quote" [routerLink]="editUrl()">
+  <!-- The quotes are in French on the English site too. -->
+  <span class="content" lang="fr" data-test-id="row-content" [id]="'quote-' + quote().id">
+    <app-highlight [text]="quote().content" [search]="highlight()" />
+  </span>
+  <span class="details">
+    @if (quote().author; as author) {
+      <app-highlight [text]="author" [search]="highlight()" />
+      ·
+    }
+    <time [attr.datetime]="quote().postedAt">{{ quote().postedAt | date: 'shortDate' }}</time>
+  </span>
+</a>
+<span class="soft-hover">
+  <button
+    matIconButton
+    type="button"
+    data-test-id="delete-quote"
+    aria-label="Supprimer"
+    i18n-aria-label="@@admin.delete"
+    [attr.aria-describedby]="'quote-' + quote().id"
+    (click)="delete.emit()"
+  >
+    <app-icon [icon]="icons.delete" />
+  </button>
+</span>

@@ -1,0 +1,57 @@
+<form [formRoot]="form">
+  <mat-form-field appearance="outline">
+    <mat-label i18n="@@admin.form.content">Citation</mat-label>
+    <!-- The quotes are in French on the English site too. -->
+    <textarea
+      matInput
+      lang="fr"
+      cdkTextareaAutosize
+      cdkAutosizeMinRows="5"
+      autocapitalize="sentences"
+      data-test-id="content-field"
+      [formField]="form.content"
+    ></textarea>
+    <mat-hint align="end">{{ form.content().value().length }} / {{ maxContentLength }}</mat-hint>
+    <mat-error data-test-id="content-error" i18n="@@admin.form.contentMissing">
+      Il manque la citation !
+    </mat-error>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label i18n="@@admin.form.author">Auteur (facultatif)</mat-label>
+    <input
+      matInput
+      autocapitalize="words"
+      autocomplete="off"
+      enterkeyhint="done"
+      data-test-id="author-field"
+      [formField]="form.author"
+    />
+  </mat-form-field>
+
+  @if (withDate()) {
+    <mat-form-field appearance="outline">
+      <mat-label i18n="@@admin.form.date">Date</mat-label>
+      <input matInput type="datetime-local" data-test-id="date-field" [formField]="form.postedAt" />
+      <mat-error data-test-id="date-error" i18n="@@admin.form.dateInvalid">
+        Il faut une date, et pas dans le futur.
+      </mat-error>
+    </mat-form-field>
+  }
+
+  @if (errorCode(); as code) {
+    <app-action-error [code]="code" />
+  }
+
+  <div class="button-fill">
+    <button
+      matButton="outlined"
+      type="submit"
+      data-test-id="save"
+      disabledInteractive
+      [disabled]="form().submitting()"
+    >
+      <ng-content />
+    </button>
+  </div>
+</form>

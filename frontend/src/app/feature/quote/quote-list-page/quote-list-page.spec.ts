@@ -15,8 +15,10 @@ describe('QuoteListPage', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    // jsdom does not have it.
+    Element.prototype.scrollIntoView = vi.fn();
     TestBed.configureTestingModule({
-      // The next part appears when the test asks for it, because there is nothing to scroll here.
+      // The end of the list is near when the test says so, because there is nothing to scroll here.
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         provideApi(''),
@@ -48,6 +50,14 @@ describe('QuoteListPage', () => {
     });
   }
 
+  /** Returns the request for the part that starts at `after`. */
+  async function scrollToEnd(after: string): Promise<TestRequest> {
+    const [nearEnd] = await harness.fixture.getDeferBlocks();
+    // Not awaited, because it also waits for the answer to the request.
+    void nearEnd.render(DeferBlockState.Complete);
+    return vi.waitFor(() => expectRequest({ after }));
+  }
+
   function shownQuotes(): (string | null)[] {
     return allByTestId('quote-content').map((element) => element.textContent);
   }
@@ -76,14 +86,44 @@ describe('QuoteListPage', () => {
     expectRequest().flush({ quotes: [quote(9)], next });
     await harness.fixture.whenStable();
 
-    const [nextPart] = await harness.fixture.getDeferBlocks();
-    const rendered = nextPart.render(DeferBlockState.Complete);
-    const request = await vi.waitFor(() => expectRequest({ after: next }));
+    const request = await scrollToEnd(next);
+    // The first ones stay while the others load.
+    expect(shownQuotes()).toEqual(['Quote 9']);
     request.flush({ quotes: [quote(8)], next: null });
-    await rendered;
     await harness.fixture.whenStable();
 
     expect(shownQuotes()).toEqual(['Quote 9', 'Quote 8']);
+    // One list, not one for each part.
+    expect(allByTestId('quotes')).toHaveLength(1);
+    expect(await harness.fixture.getDeferBlocks()).toHaveLength(0);
+  });
+
+  it('keeps the first quotes when the next ones fail, and tries again', async () => {
+    expectRequest().flush({ quotes: [quote(9)], next: 'next' });
+    await harness.fixture.whenStable();
+    (await scrollToEnd('next')).flush({}, { status: 500, statusText: 'Error' });
+    await harness.fixture.whenStable();
+    expect(shownQuotes()).toEqual(['Quote 9']);
+
+    byTestId('retry')?.click();
+    TestBed.tick();
+    expectRequest({ after: 'next' }).flush({ quotes: [quote(8)], next: null });
+    await harness.fixture.whenStable();
+
+    expect(shownQuotes()).toEqual(['Quote 9', 'Quote 8']);
+  });
+
+  it('returns to the first part for a new search', async () => {
+    expectRequest().flush({ quotes: [quote(9)], next: 'next' });
+    await harness.fixture.whenStable();
+    (await scrollToEnd('next')).flush({ quotes: [quote(8)], next: null });
+    await harness.fixture.whenStable();
+
+    await type('chaise');
+    expectRequest({ search: 'chaise' }).flush({ quotes: [quote(8)], next: null });
+    await harness.fixture.whenStable();
+
+    expect(shownQuotes()).toEqual(['Quote 8']);
   });
 
   it('has its own title in the tab', () => {
@@ -122,6 +162,16 @@ describe('QuoteListPage', () => {
     await harness.fixture.whenStable();
 
     expect(shownQuotes()).toEqual(['Quote 8']);
+  });
+
+  it('goes from one quote to another with the arrows', async () => {
+    expectRequest().flush({ quotes: [quote(9), quote(8)], next: null });
+    await harness.fixture.whenStable();
+    const [first, second] = allByTestId('share');
+
+    first.focus();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(second);
   });
 
   it('says when nothing matches', async () => {

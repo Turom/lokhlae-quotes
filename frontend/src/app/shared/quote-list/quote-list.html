@@ -6,22 +6,43 @@
   data-test-id="quote-list"
   [class.compact]="rowTemplate() !== undefined"
 >
-  @let found = part.hasValue() ? part.value() : undefined;
-  @let isEmpty = found?.quotes.length === 0;
+  @let isEmpty = next() === null && quotes().length === 0;
 
-  @if (after() === undefined) {
-    <!-- Visible only when nothing matches. Screen readers read it after each search. -->
-    <p class="count" aria-live="polite" data-test-id="count" [class.cdk-visually-hidden]="!isEmpty">
-      @if (found) {
-        @if (isEmpty) {
-          <ng-container i18n="@@list.empty">Rien !!</ng-container>
-        } @else {
-          <ng-container i18n="@@list.count">
-            Citations affichées : {{ found.quotes.length }}
-          </ng-container>
-        }
+  <!-- Visible only when nothing matches. Screen readers read it after each search, and when more quotes arrive. -->
+  <p class="count" aria-live="polite" data-test-id="count" [class.cdk-visually-hidden]="!isEmpty">
+    @if (next() !== undefined) {
+      @if (isEmpty) {
+        <ng-container i18n="@@list.empty">Rien !!</ng-container>
+      } @else {
+        <ng-container i18n="@@list.count">Citations affichées : {{ quotes().length }}</ng-container>
       }
-    </p>
+    }
+  </p>
+
+  @if (quotes().length > 0) {
+    <!-- The role looks useless, but Safari's screen reader ignores a list without bullets. -->
+    <!-- Tab goes through every link and button. The up and down arrows are faster: they go from one quote to another. -->
+    <ul
+      role="list"
+      aria-label="Citations"
+      i18n-aria-label="@@list.label"
+      data-test-id="quotes"
+      (keydown.arrowdown)="moveToQuote($event, 1)"
+      (keydown.arrowup)="moveToQuote($event, -1)"
+    >
+      @for (quote of quotes(); track quote.id) {
+        <li #item>
+          @if (rowTemplate(); as template) {
+            <ng-container
+              [ngTemplateOutlet]="template"
+              [ngTemplateOutletContext]="{ $implicit: quote }"
+            />
+          } @else {
+            <app-quote-card [animated]="false" [quote]="quote" [highlight]="search()" />
+          }
+        </li>
+      }
+    </ul>
   }
 
   @if (part.isLoading()) {
@@ -30,24 +51,12 @@
     </div>
   } @else if (errorCode(); as code) {
     <app-error-page [code]="code" (retry)="tryAgain()" />
-  } @else if (found) {
-    @for (quote of found.quotes; track quote.id) {
-      @if (rowTemplate(); as template) {
-        <ng-container
-          [ngTemplateOutlet]="template"
-          [ngTemplateOutletContext]="{ $implicit: quote }"
-        />
-      } @else {
-        <app-quote-card [animated]="false" [quote]="quote" [highlight]="search()" />
-      }
-    }
-    @if (found.next !== null) {
-      <!-- The infinite scroll: the next part is created, and asks for its quotes, a little before it is visible. -->
-      @defer (on viewport({ rootMargin: '600px' })) {
-        <app-quote-list [search]="search()" [after]="found.next" [rowTemplate]="rowTemplate()" />
-      } @placeholder {
-        <div class="next"></div>
-      }
+  } @else if (next()) {
+    <!-- The infinite scroll: #nearEnd appears a little before the end of the list is visible, and the class then asks for the next quotes. -->
+    @defer (on viewport({ rootMargin: '600px' })) {
+      <div #nearEnd></div>
+    } @placeholder {
+      <div class="next"></div>
     }
   }
 </div>

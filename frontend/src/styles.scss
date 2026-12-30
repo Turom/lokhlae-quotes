@@ -1,6 +1,7 @@
 @use '@angular/cdk';
 @use './app/scss/material';
 @use './app/scss/animations';
+@use './app/scss/low-screen' as *;
 
 // The class cdk-visually-hidden, for texts that only screen readers need.
 @include cdk.a11y-visually-hidden();
@@ -15,8 +16,36 @@ html {
 
   // The footer stays on screen. Anything else that sticks to the bottom goes above the footer.
   --footer-height: 3.5rem;
-  // The browser does not scroll an element that gets the focus behind them. The search of the list also stays on screen, and is 5rem high.
-  scroll-padding-block: 5rem var(--footer-height);
+  // The bars that stay at the bottom of the screen. An element that gets the focus stops above them.
+  --bottom-bars-height: var(--footer-height);
+  scroll-padding-bottom: var(--bottom-bars-height);
+
+  // The two links of the back office stay above the footer, and are as high, with their borders and the one of the focus.
+  &:has(app-admin-nav) {
+    --bottom-bars-height: calc(2 * var(--footer-height) + 0.25rem);
+
+    // They do not stay on screen there.
+    @include low-screen {
+      --bottom-bars-height: var(--footer-height);
+    }
+  }
+}
+
+// The bars are always visible. Without this, each focus inside them would scroll the page, to bring them above themselves.
+:is(app-footer, app-admin-nav) :is(a, button) {
+  scroll-margin-bottom: calc(-1 * var(--bottom-bars-height));
+}
+
+app-admin-nav a {
+  @include low-screen {
+    scroll-margin-bottom: 0;
+  }
+}
+
+// A quote that gets the focus stops below the search, which stays on screen and is 5rem high.
+// Not a scroll-padding of the page: a focus in the search would then scroll to the top.
+app-quote-list :is(li, a, button) {
+  scroll-margin-top: 5rem;
 }
 
 ::selection {

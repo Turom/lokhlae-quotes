@@ -1,0 +1,11 @@
+<!-- Screen readers read an alert as soon as it appears. -->
+@if (sessionEnded()) {
+  <!-- In another tab, because this one still contains what the user typed. -->
+  <p role="alert" data-test-id="action-error" i18n="@@admin.sessionEnded">
+    Ta session est terminée.
+    <a target="_blank" [href]="loginUrl">Reconnecte-toi dans un autre onglet</a>
+    et réessaie ici.
+  </p>
+} @else {
+  <p role="alert" data-test-id="action-error">{{ message() }}</p>
+}

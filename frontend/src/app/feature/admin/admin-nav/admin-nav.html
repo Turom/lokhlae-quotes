@@ -1,0 +1,31 @@
+<nav aria-label="Back-office" i18n-aria-label="@@footer.admin">
+  <span class="soft-hover">
+    <a
+      matButton
+      ariaCurrentWhenActive="page"
+      routerLinkActive
+      data-test-id="admin-add-link"
+      [routerLink]="addUrl"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <span class="label">
+        <app-icon [icon]="icons.add" />
+        <span i18n="@@admin.nav.add">Nouvelle</span>
+      </span>
+    </a>
+  </span>
+  <span class="soft-hover">
+    <a
+      matButton
+      ariaCurrentWhenActive="page"
+      routerLinkActive
+      data-test-id="admin-list-link"
+      [routerLink]="listUrl"
+    >
+      <span class="label">
+        <app-icon [icon]="icons.edit" />
+        <span i18n="@@admin.nav.list">Gérer</span>
+      </span>
+    </a>
+  </span>
+</nav>

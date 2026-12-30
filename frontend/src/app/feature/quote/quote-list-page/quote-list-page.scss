@@ -1,7 +1,17 @@
+@use '../../../scss/sticky-bars' as *;
+
 :host {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2rem;
   padding-bottom: 2rem;
+}
+
+app-quote-search {
+  @include sticky-search;
+}
+
+app-quote-list {
+  flex: 1;
 }

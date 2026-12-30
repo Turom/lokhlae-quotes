@@ -6,7 +6,6 @@ import { IconShape } from '../../model/icon-shape.model';
   selector: 'app-icon',
   templateUrl: './icon.html',
   styleUrl: './icon.scss',
-  host: { 'aria-hidden': 'true' },
 })
 export class Icon {
   readonly icon = input.required<IconShape>();

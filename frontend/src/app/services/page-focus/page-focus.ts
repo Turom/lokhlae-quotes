@@ -26,12 +26,19 @@ export class PageFocusService {
   /** Also for a page that replaces its content, such as an error. */
   focusPage(): void {
     afterNextRender(
-      () =>
-        this.document.querySelector<HTMLElement>('main [data-page-focus]')?.focus({
-          // Without this, Safari also shows the focus after a tap, and the big button stays purple.
-          focusVisible: this.inputModality.mostRecentModality === 'keyboard',
-        }),
+      () => {
+        const element = this.document.querySelector<HTMLElement>('main [data-page-focus]');
+        if (element) {
+          this.focus(element);
+        }
+      },
       { injector: this.injector },
     );
+  }
+
+  /** Moves the focus to an element, and shows it only to a visitor who uses the keyboard. */
+  focus(element: HTMLElement): void {
+    // Without this, Safari also shows the focus after a tap, and the big button stays purple.
+    element.focus({ focusVisible: this.inputModality.mostRecentModality === 'keyboard' });
   }
 }

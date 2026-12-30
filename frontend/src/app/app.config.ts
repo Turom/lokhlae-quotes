@@ -7,7 +7,7 @@ import {
 } from '@angular/router';
 import { provideApi } from './api';
 import { routes } from './app.routes';
-import { reloadOnNavigationError } from './reload-on-navigation-error';
+import { reloadOnNavigationError } from './util/reload-on-navigation-error';
 
 export const appConfig: ApplicationConfig = {
   providers: [

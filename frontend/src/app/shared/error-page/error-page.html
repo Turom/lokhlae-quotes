@@ -1,5 +1,6 @@
 <mat-card appearance="outlined">
-  <div class="message">
+  <!-- Screen readers read an alert as soon as it appears. -->
+  <div class="message" role="alert">
     <app-icon [icon]="icons.error" />
     <p data-test-id="error-message">{{ message() }}</p>
   </div>

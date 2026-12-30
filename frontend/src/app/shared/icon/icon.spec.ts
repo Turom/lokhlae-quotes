@@ -1,6 +1,7 @@
 import { inputBinding, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { IconShape } from '../../model/icon-shape.model';
+import { byTestId } from '../../testing/by-test-id';
 import { Icon } from './icon';
 
 describe('Icon', () => {
@@ -20,6 +21,6 @@ describe('Icon', () => {
 
     expect(icon.innerHTML).toContain(triangle.path);
     expect(icon.innerHTML).toContain(triangle.viewBox);
-    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(byTestId('icon')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

@@ -1,9 +1,8 @@
 @use '@angular/material' as mat;
 @use '../../scss/button-fill' as *;
 
-// Fills the page, with the card and the button in the middle. The card is as wide as its text.
+// The card and the button in the middle. The card is as wide as its text.
 :host {
-  flex: 1;
   display: grid;
   place-content: center;
   gap: 1.5rem;

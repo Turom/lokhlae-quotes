@@ -1,0 +1,53 @@
+@use '@angular/material' as mat;
+@use '../../../scss/soft-hover' as *;
+
+:host {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+  // The quotes stand out, not the buttons.
+  @include mat.icon-button-overrides(
+    (
+      icon-color: var(--mat-sys-on-surface-variant),
+    )
+  );
+}
+
+a {
+  flex: 1;
+  min-width: 0;
+  padding-block: 0.625rem;
+  color: inherit;
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover .content {
+      color: var(--mat-sys-primary);
+    }
+  }
+}
+
+// At most two lines. The line breaks of the quote become spaces.
+.content {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-body-large);
+}
+
+.details {
+  display: block;
+  margin-top: 0.125rem;
+  overflow: hidden;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.soft-hover {
+  @include soft-hover;
+}

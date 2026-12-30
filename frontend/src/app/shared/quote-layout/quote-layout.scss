@@ -2,10 +2,13 @@
 
 // The quote in the middle, and a big button that stays at the bottom, in reach of the thumb.
 :host {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+app-error-page {
+  flex: 1;
 }
 
 .content {

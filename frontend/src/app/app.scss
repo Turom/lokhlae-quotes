@@ -1,3 +1,5 @@
+@use './scss/sticky-bars' as *;
+
 // The name of the site. Only the outer half of the border is visible.
 $border-width: 5px;
 $fade-speed: 200ms;
@@ -54,4 +56,8 @@ main {
   margin-inline: auto;
   // No padding at the bottom: the pages end with their own space.
   padding: 1rem 1rem 0;
+}
+
+app-footer {
+  @include sticky-footer;
 }

@@ -1,8 +1,7 @@
 @use '../../scss/soft-hover' as *;
 
 :host {
-  position: sticky;
-  bottom: 0;
+  display: block;
   background: var(--mat-sys-surface);
 }
 
@@ -11,7 +10,7 @@ nav {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  // On the smallest phones, 20rem wide, the six links of the list fit on one line.
+  // On the smallest phones, 20rem wide, the six links fit on one line.
   gap: 0.5rem 0.125rem;
   box-sizing: border-box;
   min-height: var(--footer-height);

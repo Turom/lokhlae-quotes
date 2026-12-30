@@ -1,0 +1,23 @@
+<h1
+  class="cdk-visually-hidden"
+  tabindex="-1"
+  data-page-focus
+  data-test-id="edit-title"
+  i18n="@@admin.edit.title"
+>
+  Modifier la citation
+</h1>
+
+@if (quote.isLoading()) {
+  <div class="spinner">
+    <mat-spinner diameter="40" aria-label="Chargement" i18n-aria-label="@@loading" />
+  </div>
+} @else if (errorCode(); as code) {
+  <app-error-page [code]="code" (retry)="quote.reload()" />
+} @else {
+  <app-quote-form [withDate]="true" [(value)]="value" [save]="update">
+    <ng-container i18n="@@admin.edit.save">Enregistrer</ng-container>
+  </app-quote-form>
+}
+
+<app-admin-nav />

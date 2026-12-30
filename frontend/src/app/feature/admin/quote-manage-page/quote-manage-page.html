@@ -1,0 +1,20 @@
+<h1
+  class="cdk-visually-hidden"
+  tabindex="-1"
+  data-page-focus
+  data-test-id="manage-title"
+  i18n="@@admin.list.title"
+>
+  Gérer les citations
+</h1>
+
+<app-quote-search [(search)]="typed" />
+
+<!-- Before the list, or the keyboard would only reach it after all the quotes. The styles put it at the bottom. -->
+<app-admin-nav />
+
+<app-quote-list [search]="search()" [deletedIds]="deletedIds()" [rowTemplate]="rowTemplate" />
+
+<ng-template #rowTemplate let-quote>
+  <app-quote-row [quote]="quote" [highlight]="search()" (delete)="askToDelete(quote)" />
+</ng-template>

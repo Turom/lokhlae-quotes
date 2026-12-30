@@ -1,6 +1,6 @@
 <footer>
   <nav aria-label="Liens du site" i18n-aria-label="@@footer.navigation">
-    @if (onList()) {
+    @if (homeLink()) {
       <span class="soft-hover">
         <a
           matIconButton
@@ -28,17 +28,30 @@
       </a>
     </span>
     <span class="soft-hover">
-      <a
-        matIconButton
-        ariaCurrentWhenActive="page"
-        routerLinkActive
-        data-test-id="admin-link"
-        [routerLink]="adminUrl"
-        aria-label="Back-office"
-        i18n-aria-label="@@footer.admin"
-      >
-        <app-icon [icon]="icons.person" />
-      </a>
+      @if (canLogOut()) {
+        <button
+          matIconButton
+          type="button"
+          data-test-id="logout"
+          aria-label="Se déconnecter"
+          i18n-aria-label="@@footer.logout"
+          (click)="logOut()"
+        >
+          <app-icon [icon]="icons.logout" />
+        </button>
+      } @else {
+        <a
+          matIconButton
+          ariaCurrentWhenActive="page"
+          routerLinkActive
+          data-test-id="admin-link"
+          [routerLink]="adminUrl"
+          aria-label="Back-office"
+          i18n-aria-label="@@footer.admin"
+        >
+          <app-icon [icon]="icons.person" />
+        </a>
+      }
     </span>
     <span class="soft-hover">
       <a

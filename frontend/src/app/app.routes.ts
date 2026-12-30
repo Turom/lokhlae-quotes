@@ -13,7 +13,6 @@ export const routes: Routes = [
   },
   {
     path: PATHS.admin,
-    title: $localize`:@@app.name:Loky No Context`,
     loadChildren: () => import('./feature/admin/admin.routes').then((m) => m.adminRoutes),
   },
   {

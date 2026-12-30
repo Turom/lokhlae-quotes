@@ -38,11 +38,20 @@ html {
       outlined-container-shape: var(--mat-sys-corner-none),
     )
   );
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--mat-sys-corner-none),
+    )
+  );
   @include mat.form-field-overrides(
     (
       // With its unit, because Material adds it to the space on the left of the text.
       outlined-container-shape: 0px,
       outlined-outline-color: var(--mat-sys-primary-fixed),
+      // The same border as the big buttons. One pixel more for the field that has the focus, because in the
+      // light theme its colour does not change.
+      outlined-outline-width: 2px,
+      outlined-focus-outline-width: 3px,
     )
   );
 
@@ -61,6 +70,7 @@ html {
       container-color: var(--mat-sys-primary-fixed),
       container-shape: var(--mat-sys-corner-none),
       supporting-text-color: var(--mat-sys-on-primary-fixed),
+      button-color: var(--mat-sys-on-primary-fixed),
     )
   );
 }

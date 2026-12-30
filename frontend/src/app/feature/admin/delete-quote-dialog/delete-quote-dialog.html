@@ -1,0 +1,41 @@
+<h2 mat-dialog-title i18n="@@admin.delete.title">Supprimer pour de bon ?</h2>
+<mat-dialog-content>
+  <!-- With textContent, no space of this file appears around the quote, which keeps its line breaks. -->
+  <p
+    class="content"
+    lang="fr"
+    data-test-id="quote-to-delete"
+    [id]="contentId"
+    [textContent]="quote.content"
+  ></p>
+  @if (errorCode(); as code) {
+    <app-action-error [code]="code" />
+  }
+</mat-dialog-content>
+<!-- "Cancel" comes first, so it has the focus when the dialog opens. -->
+<mat-dialog-actions>
+  <button
+    matButton
+    type="button"
+    data-test-id="cancel-delete"
+    disabledInteractive
+    [disabled]="deleting()"
+    [mat-dialog-close]="false"
+    i18n="@@admin.delete.cancel"
+  >
+    Annuler
+  </button>
+  <span class="delete">
+    <button
+      matButton="outlined"
+      type="button"
+      data-test-id="confirm-delete"
+      disabledInteractive
+      [disabled]="deleting()"
+      (click)="confirm()"
+      i18n="@@admin.delete"
+    >
+      Supprimer
+    </button>
+  </span>
+</mat-dialog-actions>

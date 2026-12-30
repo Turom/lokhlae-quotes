@@ -36,14 +36,21 @@ export class ShareService {
   }
 
   private async copy(url: string): Promise<void> {
-    const message = this.clipboard.copy(url)
-      ? $localize`:@@share.linkCopied:Lien copié`
-      : $localize`:@@share.linkNotCopied:Impossible de copier le lien`;
+    const copied = this.clipboard.copy(url);
     const snackBar = await this.snackBar();
-    snackBar.open(message, undefined, {
-      duration: 3000,
-      // At the bottom, it would cover the big button of the page.
-      verticalPosition: 'top',
-    });
+    // At the bottom, a message would cover the big button of the page.
+    if (copied) {
+      snackBar.open($localize`:@@share.linkCopied:Lien copié`, undefined, {
+        duration: 3000,
+        verticalPosition: 'top',
+      });
+    } else {
+      // An error stays until the visitor closes it.
+      snackBar.open(
+        $localize`:@@share.linkNotCopied:Impossible de copier le lien`,
+        $localize`:@@message.close:Fermer`,
+        { verticalPosition: 'top' },
+      );
+    }
   }
 }

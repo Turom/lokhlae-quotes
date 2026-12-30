@@ -1,0 +1,39 @@
+@use './low-screen' as *;
+
+// The bars that stay on screen while the page scrolls behind them.
+// The component that contains a bar includes its mixin, so that the bar itself does not depend on where it is.
+
+// Above the quotes, and above the buttons, whose text Material puts at 1.
+$sticky-level: 2;
+
+@mixin sticky-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: $sticky-level;
+}
+
+// The search, above its list. It stays on screen, unlike the header.
+@mixin sticky-search {
+  position: sticky;
+  top: 0;
+  z-index: $sticky-level;
+  // As wide as the page, to hide all the quotes that scroll behind.
+  margin: -0.75rem -1rem;
+  padding: 0.75rem 1rem;
+}
+
+// The two links of the back office, just above the footer. The page is a column.
+@mixin sticky-admin-nav {
+  position: sticky;
+  bottom: var(--footer-height);
+  z-index: $sticky-level;
+  // At the bottom of a short page too, and as wide as the screen of a phone.
+  margin: auto -1rem 0;
+
+  // It would leave no place for the page. It moves with it instead.
+  @include low-screen {
+    position: static;
+    // Behind the search of the list. In a flex container, z-index also works on a static element.
+    z-index: auto;
+  }
+}

@@ -1,14 +1,23 @@
-// Everything in the middle of the page.
+@use '../../../scss/sticky-bars' as *;
+
 :host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+app-admin-nav {
+  @include sticky-admin-nav;
+}
+
+app-error-page {
+  flex: 1;
+}
+
+// In the middle of the page.
+.spinner {
   flex: 1;
   display: grid;
   place-content: center;
-  justify-items: center;
-  gap: 1.5rem;
-  text-align: center;
-}
-
-p {
-  margin: 0;
-  overflow-wrap: anywhere;
 }

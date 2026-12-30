@@ -1,0 +1,26 @@
+@use '@angular/material' as mat;
+
+.content {
+  margin: 0;
+  // Keeps the line breaks of the quote.
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+app-action-error {
+  display: block;
+  margin-top: 1rem;
+}
+
+.delete {
+  // Far from the other button, against a mistaken tap.
+  margin-inline-start: 1rem;
+
+  @include mat.button-overrides(
+    (
+      outlined-label-text-color: var(--mat-sys-error),
+      outlined-outline-color: var(--mat-sys-error),
+      outlined-state-layer-color: var(--mat-sys-error),
+    )
+  );
+}

@@ -1,0 +1,6 @@
+// A screen with little height: a phone on its side, or a page zoomed at 400%.
+@mixin low-screen {
+  @media (max-height: 25rem) {
+    @content;
+  }
+}

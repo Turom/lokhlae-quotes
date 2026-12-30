@@ -1,0 +1,19 @@
+@use '../../../scss/button-fill' as *;
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+app-action-error {
+  margin-bottom: 0.5rem;
+}
+
+.button-fill {
+  // The purple circle cannot cover a wider button.
+  width: min(100%, 24rem);
+  margin-inline: auto;
+
+  @include big-button-fill;
+}

@@ -1,22 +1,37 @@
 :host {
-  flex: 1;
   display: flex;
   flex-direction: column;
+}
+
+.list,
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
 }
 
 .list {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3rem;
   outline: none;
 
-  &.compact {
+  &.compact,
+  &.compact > ul {
     gap: 0;
   }
 }
 
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+app-error-page {
+  flex: 1;
+}
+
 app-quote-card {
+  display: block;
   // The browser skips the quotes that are off screen. Until it has seen one, it assumes this height.
   content-visibility: auto;
   contain-intrinsic-block-size: auto 10rem;

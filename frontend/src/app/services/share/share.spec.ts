@@ -65,10 +65,12 @@ describe('ShareService', () => {
     expect(message()).toBe('Lien copié');
   });
 
-  it('says when the link could not be copied', async () => {
+  it('says when the link could not be copied, until the visitor closes the message', async () => {
     copy.mockReturnValue(false);
     await service.share('/quotes/6');
 
-    expect(message()).toBe('Impossible de copier le lien');
+    expect(openMessage).toHaveBeenCalledExactlyOnceWith('Impossible de copier le lien', 'Fermer', {
+      verticalPosition: 'top',
+    });
   });
 });

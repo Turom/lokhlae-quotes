@@ -1,11 +1,13 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideApi } from '../../../api';
 import { routes } from '../../../app.routes';
 import { LoginService } from '../../../services/login/login';
 import { byTestId } from '../../../testing/by-test-id';
+import { typeIn } from '../../../testing/type-in';
 
 // The real routes, so the guard is tested too.
 describe('AdminPage', () => {
@@ -72,13 +74,98 @@ describe('AdminPage', () => {
     expect(calls.filter((call) => call.includes('/auth/'))).toEqual([]);
   });
 
-  it('shows the name of the user', async () => {
+  it('shows the form to a user', async () => {
     open('/admin');
     await answerWho('user');
     await harness.fixture.whenStable();
 
-    expect(byTestId('user-name')?.textContent).toContain('Mémé');
+    expect(byTestId('content-field')).not.toBeNull();
+    expect(TestBed.inject(Title).getTitle()).toMatch(/^Admin · /);
     expect(startLogin).not.toHaveBeenCalled();
+  });
+
+  describe('the form of a new quote', () => {
+    beforeEach(async () => {
+      open('/admin');
+      await answerWho('user');
+      await harness.fixture.whenStable();
+    });
+
+    function content(): string {
+      return (byTestId('content-field') as HTMLTextAreaElement).value;
+    }
+
+    it('sends the lines as they were typed, then is empty again', async () => {
+      typeIn('content-field', '— Tu fais quoi ?\n— Rien.\n\n— Encore ?');
+      typeIn('author-field', 'Mémé');
+      byTestId('save')?.click();
+
+      const request = http.expectOne({ method: 'POST', url: '/api/v1/quotes' });
+      // Without a date: the backend takes the current time.
+      expect(request.request.body).toEqual({
+        content: '— Tu fais quoi ?\n— Rien.\n\n— Encore ?',
+        author: 'Mémé',
+      });
+      // The page is always drawn with the text before the server answers.
+      TestBed.tick();
+      request.flush({ id: 1, content: '', author: null, postedAt: '2026-01-01T00:00:00Z' });
+
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(content()).toBe('');
+      });
+      await harness.fixture.whenStable();
+      expect(byTestId('content-error')).toBeNull();
+    });
+
+    it('sends nothing without a text', async () => {
+      typeIn('content-field', ' \n ');
+      byTestId('save')?.click();
+      await harness.fixture.whenStable();
+
+      expect(byTestId('content-error')).not.toBeNull();
+      http.expectNone({ method: 'POST' });
+    });
+
+    it('sends the quote only once after two quick taps', () => {
+      typeIn('content-field', 'Une soupe est une boisson.');
+      byTestId('save')?.click();
+      byTestId('save')?.click();
+
+      http.expectOne({ method: 'POST', url: '/api/v1/quotes' });
+    });
+
+    it('keeps the text when the session has ended', async () => {
+      typeIn('content-field', 'Une soupe est une boisson.');
+      byTestId('save')?.click();
+      http
+        .expectOne({ method: 'POST', url: '/api/v1/quotes' })
+        .flush({ code: 'UNAUTHENTICATED' }, { status: 401, statusText: 'Unauthorized' });
+
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(byTestId('action-error')).not.toBeNull();
+      });
+      expect(content()).toBe('Une soupe est une boisson.');
+      expect(startLogin).not.toHaveBeenCalled();
+    });
+
+    it('keeps the text while the user looks at the list', async () => {
+      typeIn('content-field', 'Une soupe est une boisson.');
+      open('/admin/quotes');
+      await answerWho('user');
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/admin/quotes'));
+      expect(TestBed.inject(Title).getTitle()).toMatch(/^Admin · /);
+      TestBed.tick();
+      http.match(() => true);
+
+      open('/admin');
+      await answerWho('user');
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(content()).toBe('Une soupe est une boisson.');
+      });
+    });
   });
 
   it('refuses somebody who is not allowed any more, without returning to Google', async () => {
@@ -87,18 +174,6 @@ describe('AdminPage', () => {
 
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login-error?code=FORBIDDEN'));
     expect(startLogin).not.toHaveBeenCalled();
-  });
-
-  it('returns to the home page after the logout', async () => {
-    open('/admin');
-    await answerWho('user');
-    await harness.fixture.whenStable();
-
-    byTestId('logout')?.click();
-    http.expectOne({ method: 'POST', url: '/api/v1/auth/logout' }).flush(null);
-
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
-    http.match(() => true);
   });
 
   it('shows the error page when the server does not answer', async () => {
@@ -122,7 +197,7 @@ describe('AdminPage', () => {
 
     await vi.waitFor(() => {
       TestBed.tick();
-      expect(byTestId('user-name')?.textContent).toContain('Mémé');
+      expect(byTestId('content-field')).not.toBeNull();
     });
     expect(byTestId('error-message')).toBeNull();
   });

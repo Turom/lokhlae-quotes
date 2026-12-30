@@ -6,7 +6,7 @@ import { Icon } from '../icon/icon';
 import { ICONS } from '../icon/icons';
 
 /** One text per code. The build fails when a code of the API has none. */
-const MESSAGES: Record<AppErrorCode, string> = {
+export const ERROR_MESSAGES: Record<AppErrorCode, string> = {
   QUOTE_NOT_FOUND: $localize`:@@error.quoteNotFound:Y'a rien ici.`,
   INVALID_REQUEST: $localize`:@@error.invalidRequest:J'en veux pas de ta requête.`,
   UNAUTHENTICATED: $localize`:@@error.unauthenticated:Pas connecté.`,
@@ -30,8 +30,6 @@ const TEMPORARY: readonly AppErrorCode[] = [
   imports: [Icon, MatButton, MatCard],
   templateUrl: './error-page.html',
   styleUrl: './error-page.scss',
-  // Screen readers read it as soon as it appears.
-  host: { role: 'alert' },
 })
 export class ErrorPage {
   readonly code = input.required<AppErrorCode>();
@@ -41,5 +39,5 @@ export class ErrorPage {
 
   protected readonly icons = ICONS;
   protected readonly canRetry = computed(() => TEMPORARY.includes(this.code()));
-  protected readonly message = computed(() => MESSAGES[this.code()]);
+  protected readonly message = computed(() => ERROR_MESSAGES[this.code()]);
 }

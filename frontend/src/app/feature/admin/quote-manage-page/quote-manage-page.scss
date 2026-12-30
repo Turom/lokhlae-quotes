@@ -1,0 +1,28 @@
+@use '../../../scss/low-screen' as *;
+@use '../../../scss/sticky-bars' as *;
+
+:host {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+app-quote-search {
+  @include sticky-search;
+}
+
+app-quote-list {
+  flex: 1;
+}
+
+app-admin-nav {
+  @include sticky-admin-nav;
+  // Before the list in the HTML, for the keyboard, but after it on the screen.
+  order: 1;
+
+  // There, it does not stay at the bottom of the screen: after the list, it would be out of reach.
+  @include low-screen {
+    order: 0;
+  }
+}
