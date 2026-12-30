@@ -15,6 +15,14 @@ $fade-speed: 200ms;
   min-height: 100dvh;
 }
 
+header {
+  // In the site installed on an iPhone, iOS blurs the top of the page, under the status bar. The header starts lower,
+  // to be sharp until the page scrolls.
+  @media (display-mode: standalone) {
+    padding-top: 1.25rem;
+  }
+}
+
 .brand {
   // Pushes the rest of the toolbar to the right.
   margin-inline-end: auto;
