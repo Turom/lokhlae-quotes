@@ -17,7 +17,7 @@ describe('PageFocusService', () => {
   it('focuses the element that each page chose, except on the first page', async () => {
     const router = open();
 
-    await router.navigateByUrl('/quotes/6');
+    await router.navigateByUrl('/login-error');
     TestBed.tick();
     expect(document.activeElement).toBe(document.body);
 
@@ -25,6 +25,7 @@ describe('PageFocusService', () => {
     TestBed.tick();
     expect(document.activeElement).toBe(byTestId('another-quote'));
 
+    await router.navigateByUrl('/login-error');
     await router.navigateByUrl('/quotes/6');
     TestBed.tick();
     expect(document.activeElement).toBe(byTestId('quote-title'));
@@ -35,10 +36,11 @@ describe('PageFocusService', () => {
     await router.navigateByUrl('/');
     TestBed.tick();
 
-    await router.navigateByUrl('/?search=soupe');
+    await router.navigateByUrl('/quotes/6');
     TestBed.tick();
     expect(document.activeElement).toBe(document.body);
 
+    await router.navigateByUrl('/login-error');
     await router.navigateByUrl('/quotes/6');
     TestBed.tick();
     expect(document.activeElement).toBe(byTestId('quote-title'));
@@ -47,7 +49,7 @@ describe('PageFocusService', () => {
   it('shows the focus only to a visitor who uses the keyboard', async () => {
     const router = open();
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-    await router.navigateByUrl('/quotes/6');
+    await router.navigateByUrl('/login-error');
     TestBed.tick();
 
     document.body.dispatchEvent(
@@ -58,7 +60,7 @@ describe('PageFocusService', () => {
     expect(focus).toHaveBeenLastCalledWith({ focusVisible: false });
 
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    await router.navigateByUrl('/quotes/6');
+    await router.navigateByUrl('/login-error');
     TestBed.tick();
     expect(focus).toHaveBeenLastCalledWith({ focusVisible: true });
   });

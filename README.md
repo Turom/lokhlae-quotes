@@ -36,13 +36,13 @@ I also use this project to work with an AI coding agent the way a team would, wi
 
 - Log in with a Google account. Only the invited addresses get in, and the site never sees a password
 - Stay logged in for 30 days, even when the server restarts
-- *In progress:* add, edit and delete quotes from a phone. The API is written and tested, and the pages are in review
+- Add, edit and delete quotes, from a phone or a computer
 - *Planned:* install the site on a phone like an app
 
 ## Behind the scenes
 
 - **One contract between the two sides.** The description of the API is generated from the Kotlin code, and the Angular code that calls it is generated from that description. An automatic check fails when they no longer match.
-- **Tests in realistic conditions.** More than 140 automated tests. Those of the server application use a real PostgreSQL database, and a stand-in for Google to test the login.
+- **Tests in realistic conditions.** More than 170 automated tests. Those of the server application use a real PostgreSQL database, and a stand-in for Google to test the login.
 - **Security by default.** Every new API address is private until a rule opens it. The application cannot change the structure of its own database, passwords stay out of the code, and the number of requests per visitor is limited.
 - **Automated delivery.** GitHub checks every change, then builds the version to install. One command updates the server and keeps the previous version, to go back quickly.
 - **Backups that were really restored.** The database is encrypted and saved outside the server every night, and a restore was tested with the real data.
@@ -50,51 +50,51 @@ I also use this project to work with an AI coding agent the way a team would, wi
 
 ## Performance
 
-> Draft of 30 December 2026. The response times come from the live site. The sizes and the Lighthouse scores come from the latest build, on a copy of the server's setup, and will be measured again on the live site after the next update.
+Measured on the live site on 30 December 2026.
 
 **What the browser downloads**
 
-A first visit to the home page downloads 267 kB in total. The other parts are only downloaded when somebody opens them.
+A first visit to the home page downloads 268 kB in total. The other parts are only downloaded when somebody opens them.
 
 ```mermaid
 %%{init: {"themeVariables": {"pie1": "#3a8ae6", "pie2": "#5a9eeb", "pie3": "#79b1ef", "pie4": "#97c3f3", "pie5": "#b3d4f7", "pie6": "#cfe4fb", "pie7": "#f47230", "pie8": "#f2a600", "pieSectionTextColor": "#191919", "pieOpacity": "1", "pieStrokeColor": "#ffffff", "pieStrokeWidth": "2px", "pieOuterStrokeWidth": "0px"}}}%%
 pie showData
     title Download size by part of the site, in kB
-    "Home page: Angular and RxJS" : 99
+    "Home page: Angular and RxJS" : 100
     "Home page: fonts" : 82
     "Home page: Angular's router" : 27
     "Home page: Angular Material" : 23
-    "Home page: icon, styles, page and quote" : 22
+    "Home page: icon, styles, page and quote" : 21
     "Home page: this project's own code" : 15
-    "Added by the list and its search" : 46
+    "Added by the list and its search" : 47
     "Added by the back office" : 39
 ```
 
 | Part | Size | What it is |
 | --- | --- | --- |
-| **Home page** | **267 kB** | Downloaded at the first visit. The browser then keeps the code, the styles and the fonts |
-| &emsp;↳ Angular | 91 kB | The framework that runs the pages |
+| **Home page** | **268 kB** | Downloaded at the first visit. The browser then keeps the code, the styles and the fonts |
+| &emsp;↳ Angular | 92 kB | The framework that runs the pages |
 | &emsp;↳ Fonts | 82 kB | Lora for the quotes, Roboto for the rest |
 | &emsp;↳ Angular's router | 27 kB | Goes from one page to another without reloading the site |
 | &emsp;↳ Angular Material | 23 kB | Buttons, top bar and loading indicator, with their styles, and tools for accessibility |
-| &emsp;↳ Icon, styles, page and quote | 22 kB | The icon of the browser tab is most of it, with 15 kB |
+| &emsp;↳ Icon, styles, page and quote | 21 kB | The icon of the browser tab is most of it, with 15 kB |
 | &emsp;↳ This project's own code | 15 kB | The home page, the top bar, the footer, and the code that calls the API |
 | &emsp;↳ RxJS | 8 kB | The library that Angular uses for the answers of the API |
-| **List and search** | **+ 46 kB** | Downloaded when somebody opens the list. Most of it is the form components of Angular Material |
+| **List and search** | **+ 47 kB** | Downloaded when somebody opens the list. Most of it is the form components of Angular Material |
 | **Back office** | **+ 39 kB** | Only for the people who manage the quotes. It also uses the form components of the list |
 
 The sizes are the compressed ones, as they travel on the network. The files mix several libraries, so the share of each one is an estimate, made from the source maps of the build, and rounded.
 
 **How fast the server answers**
 
-Average time before the first byte of the answer, network included. 40 requests of each kind, one after the other, from a home internet connection to the live server (1 processor core, 2 GB of memory).
+Average time before the first byte of the answer, network included. 40 requests of each kind, one after the other, from a home internet connection to the live server (1 processor core, 2 GB of memory). A first series, a few minutes after an update of the site, was slower: 57 ms on average for the list.
 
 | Request | Average | 95% of the answers in less than |
 | --- | --- | --- |
 | A page | 14 ms | 17 ms |
-| A random quote | 33 ms | 63 ms |
-| The list, 20 quotes | 36 ms | 63 ms |
-| A search | 30 ms | 48 ms |
+| A random quote | 30 ms | 43 ms |
+| The list, 20 quotes | 38 ms | 72 ms |
+| A search | 28 ms | 41 ms |
 
 **Lighthouse scores**
 
@@ -102,9 +102,11 @@ Average time before the first byte of the answer, network included. 40 requests 
 
 | Page | Performance, computer | Performance, phone | Accessibility | Best practices |
 | --- | --- | --- | --- | --- |
-| Home page | 100 | 90 | 100 | 100 |
-| List and search | 100 | 83 | 100 | 100 |
-| Back office, new quote | 100 | 93 | 100 | 100 |
+| Home page | 100 | 89 | 100 | 100 |
+| List and search | 92 | 81 | 100 | 100 |
+| Back office, new quote (*) | 100 | 91 | 100 | 100 |
+
+(*) This page needs a login, so its scores come from a copy of the site with the same version.
 
 The search engine score is left out, because the site asks search engines not to list it until its official launch.
 

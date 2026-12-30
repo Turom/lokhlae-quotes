@@ -4,7 +4,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import type { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { isActive, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { ErrorCode } from '../../api';
-import { ADMIN_URL, HOME_URL, LIST_URL, PATHS, QUOTE_PATH, quoteUrl } from '../../app.paths';
+import { ADMIN_URL, HOME_URL, LIST_URL, PATHS, quoteUrl } from '../../app.paths';
 import { Language } from '../../model/language.model';
 import { routePath } from '../../util/route-path';
 import { CurrentUserService } from '../../services/current-user/current-user';
@@ -24,9 +24,6 @@ const ENGLISH: Language = {
   name: 'English',
   basePath: '/en',
 };
-
-/** The pages without a link to the home page, as the routes write them. The page of a quote looks like the home page. */
-const NO_HOME_LINK = [PATHS.home, QUOTE_PATH];
 
 @Component({
   selector: 'app-footer',
@@ -55,7 +52,8 @@ export class Footer {
   protected readonly homeLink = computed(() => {
     // Read to compute again after each navigation: the state of the router is not a signal.
     this.router.lastSuccessfulNavigation();
-    return !NO_HOME_LINK.includes(routePath(this.router.routerState.snapshot.root));
+    // Also the path of the page of a quote, which has the same route and looks the same.
+    return routePath(this.router.routerState.snapshot.root) !== PATHS.home;
   });
   protected readonly otherLanguage = inject(LOCALE_ID).startsWith('en') ? FRENCH : ENGLISH;
 

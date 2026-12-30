@@ -8,6 +8,7 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideApi } from './api';
 import { routes } from './app.routes';
+import { noFadeOnSamePage } from './util/no-fade-on-same-page';
 import { reloadOnNavigationError } from './util/reload-on-navigation-error';
 
 export const appConfig: ApplicationConfig = {
@@ -21,7 +22,10 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withNavigationErrorHandler(reloadOnNavigationError),
       // Fades from one page to the next.
-      withViewTransitions({ skipInitialTransition: true }),
+      withViewTransitions({
+        skipInitialTransition: true,
+        onViewTransitionCreated: noFadeOnSamePage,
+      }),
     ),
     // Keeps the files of the site on the device, and never the answers of the API: see ngsw-config.json.
     // It starts once the first page is shown, so that it does not slow it down.

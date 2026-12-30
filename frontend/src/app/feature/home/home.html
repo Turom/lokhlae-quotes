@@ -1,18 +1,30 @@
-<h1 class="cdk-visually-hidden" data-test-id="home-title" i18n="@@home.title">
-  Citations sans contexte
-</h1>
+@if (quoteId() === undefined) {
+  <h1 class="cdk-visually-hidden" data-test-id="home-title" i18n="@@home.title">
+    Citations sans contexte
+  </h1>
+} @else {
+  <h1
+    class="cdk-visually-hidden"
+    tabindex="-1"
+    data-page-focus
+    data-test-id="quote-title"
+    i18n="@@quote.title"
+  >
+    Citation sans contexte
+  </h1>
+}
 
 <app-quote-layout
   [quote]="quote()"
-  [loading]="random.isLoading()"
-  [error]="random.error()"
-  (retry)="random.reload()"
+  [loading]="received.isLoading()"
+  [error]="received.error()"
+  (retry)="received.reload()"
 >
-  <!-- The focus arrives here from another page. The quote is then read by itself, like after a click. -->
+  <!-- On the home page, the focus arrives here from another page. The quote is then read by itself, like after a click. -->
   <button
     matButton="outlined"
     type="button"
-    data-page-focus
+    [attr.data-page-focus]="quoteId() === undefined ? '' : null"
     data-test-id="another-quote"
     (click)="showAnother()"
   >
