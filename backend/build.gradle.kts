@@ -55,7 +55,7 @@ dependencies {
     // so the application in production has no documentation endpoint to protect.
     testImplementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.1")
     // Plays the role of Google in the tests.
-    testImplementation("no.nav.security:mock-oauth2-server:8.1.0")
+    testImplementation("no.nav.security:mock-oauth2-server:8.1.1")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
